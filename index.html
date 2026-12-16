@@ -1,0 +1,1237 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>チャレンジャー｜ふくしゅうミッション</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffbea;color:#1c1a14;font:18px/1.65 "Hiragino Sans","Noto Sans JP",sans-serif}main{max-width:980px;margin:auto;padding:20px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{font-weight:800;font-size:16px}small{font-size:14px;font-weight:700;color:#57503d}section,article,details{background:white;border:2px solid #252218;border-radius:20px;padding:22px;margin:20px 0;box-shadow:0 4px #252218}section{background:#ffd23f;display:flex;align-items:center;justify-content:space-between}h1,h2,h3,p{margin:6px 0}h1{font-size:clamp(26px,4vw,42px);line-height:1.3}h2{font-size:23px}img{width:20%;max-height:155px;object-fit:contain}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{margin:0;padding:18px}button,summary{font:inherit;font-weight:700;cursor:pointer}button{color:inherit;background:white;border:2px solid;border-radius:13px;padding:10px 14px;box-shadow:0 3px #211f19}button:hover{background:#fff1b6}button:focus-visible{outline:4px solid #1970e7}article button{display:block;text-align:left;width:100%;margin:14px 0 4px}button b{color:#1457b9;margin-right:10px}.go,.go:hover{background:#ffd23f}.passed{background:#dcf9e5}.zone{color:white;background:#174fb0;border-radius:10px;padding:3px 10px;font-size:15px}nav{margin:18px 0;flex-wrap:wrap}#feedback{margin-top:16px;font-weight:700}#feedback:empty{display:none}footer{margin:22px 0;color:#584f35;font-size:15px}.workspace{margin:16px 0;padding:16px 8px;background:radial-gradient(#d9dce2 1px,transparent 1.2px) 0 0/18px 18px,#fafafa;border:1px solid #d9dce2;border-radius:14px}.workspace svg{display:block;margin:auto;max-width:100%;height:auto;font-weight:700;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}#answers button{margin:10px 0 0}#answers button:disabled{color:#333}details p{margin:12px 0}@media(max-width:680px){.grid{grid-template-columns:1fr}main{padding:13px}section,article,details{padding:14px}header{font-size:14px}section img{width:22%}section p{font-size:16px}h2{font-size:21px}}
+.road{display:flex;align-items:center;text-align:center;position:relative;margin:12px 0;border:1px solid #777;border-radius:9px;overflow:hidden}.road span{width:50%;padding:9px}.road span:first-child{color:white;background:#202430}.road b{position:absolute;left:50%;transform:translateX(-50%);color:#0455c1;font-size:31px;background:#ffdc49;width:35px;line-height:1.15;border-radius:8px}.tip{padding:10px 14px;background:#f2f8ff;font-size:17px;margin:12px 0;box-shadow:none;border:1px solid #6c92b8;border-radius:10px}.numbers{display:flex;gap:10px}.numbers button{text-align:center;padding:8px}.miss{background:#ffe4cf;text-decoration:line-through}#actions button:first-child{background:#ffd23f}.workspace{margin:12px 0;padding:10px 5px}#answers button{line-height:1.4}.bench{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;margin-top:12px}.bench>*{min-width:0}.lab{padding:18px}.bench button{font-size:16px;line-height:1.35;margin:7px 0;padding:10px;box-shadow:0 2px #252218}.bench .tools{display:flex;gap:9px}.tools button{text-align:center}.bench button:disabled{opacity:.45}#where{background:#e6efff;color:#154a9d;border-radius:9px;padding:6px 10px;font-size:16px;font-weight:700}#palette{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}#palette button{width:auto;margin:0;color:#231827;border:1px solid #0004;box-shadow:0 2px #0004;border-radius:6px;position:relative}#palette button:after{content:"";background:inherit;position:absolute;top:100%;left:12px;width:19px;height:5px;clip-path:polygon(0 0,100% 0,75% 100%,25% 100%)}.control{background:#ffb633}.move{background:#ff7ad3}.effect{background:#d3a0ff}#palette button:hover{filter:brightness(.95)}[data-slot]{cursor:pointer}[data-slot]:hover rect{stroke:#16377a;stroke-width:3}#message{font-weight:700;color:#144a94;font-size:16px}#check{text-align:center}.lab h2{font-size:22px}.lab p{line-height:1.5}.lab .workspace{margin:6px 0}.lab svg{width:100%;max-width:435px}@media(max-width:630px){.bench{display:block}.lab{padding:12px}nav button{font-size:15px;padding:7px}.bench button{font-size:15px}.lab p{font-size:16px}.bench{margin-top:4px}#where{display:inline-block;margin:4px 0}.bench b{display:block;font-size:15px}} .lab .bench{display:grid;grid-template-columns:minmax(210px,36%) minmax(0,1fr);gap:0;border:1px solid #c9d1df;border-radius:15px;overflow:hidden;background:#f8fafc;color:#172332}
+#shelf{background:white;border-right:1px solid #d8dfe8;padding:10px;position:relative}
+#palette button[data-part],#palette button[data-part]:hover{display:block;border:0;background:transparent;box-shadow:none;margin:0;padding:0;max-width:100%;width:fit-content;cursor:grab;touch-action:none}
+#palette button:after{display:none}
+#palette .workspace,.flying .workspace{background:none;padding:0;margin:0;border:none}
+#palette{display:flex;flex-direction:column;align-items:start;gap:10px;padding:8px 0;max-height:490px;overflow:auto;flex-wrap:nowrap}
+#palette svg{width:auto;max-width:100%;max-height:91px;margin:0}
+#canvas{overflow:auto;max-height:550px;min-height:335px;background:radial-gradient(#d1dae5 1px,transparent 1.2px) 0 0/18px 18px;overscroll-behavior:contain}
+#canvas .workspace{background:transparent;border:none;margin:0;padding:14px}
+#canvas [data-node]{cursor:grab;touch-action:none}
+#canvas [data-slot]{touch-action:manipulation}
+#canvas [data-between]{opacity:0;pointer-events:none}
+.dragging #canvas [data-between].snap{opacity:1}
+#canvas .snap rect{fill:#0b8250;stroke:#48ed9d;stroke-width:4}
+#canvas .snap text{fill:white}
+.carried{opacity:.35}
+.flying{position:fixed;z-index:9999;pointer-events:none;top:0;left:0;filter:drop-shadow(0 6px 5px #18335749);width:max-content;max-width:230px}
+.flying svg{display:block;max-width:100%;height:auto;max-height:164px}
+.lab,.flying{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#bin{display:none;position:absolute;inset:0;background:#ffedeaf2;color:#ad281b;align-items:center;justify-content:center;font-weight:bold;pointer-events:none}#bin.visible{display:flex}#bin.hot{background:#b92316;color:white}
+.lab .tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.lab .tools button{margin:0;flex:1;width:auto;font-size:16px;text-align:center;padding:9px 5px}
+.lab .tools #check{flex:1.65}
+#where{font-size:14px;margin:0;padding:4px 10px;display:block;border-radius:0}
+.lab .tag{font-size:14px;padding:7px 10px;background:#edf1f7;color:#374760}
+.lab .guide{font-size:15px;color:inherit}
+@media(max-width:600px){
+.lab .bench{grid-template-columns:1fr}
+#shelf{grid-row:2;border-top:1px solid #ccd4df;padding:6px;border-right:none}
+#shelf b{display:none}
+#canvas{min-height:225px;max-height:355px}
+#canvas .workspace{padding:6px}
+#palette{display:grid;grid-template-columns:1fr 1fr;max-height:184px;gap:7px;padding:2px;align-items:center}
+#palette button[data-part]{width:100%}
+#palette svg{max-height:72px}
+.lab .tools button{font-size:14px}
+}
+#canvas [data-node] *{touch-action:none} #canvas [data-node] text{pointer-events:none} #canvas [data-slot] text{pointer-events:all}
+#canvas svg{touch-action:none} #canvas{scrollbar-gutter:stable}
+#insertLine{position:fixed;height:7px;border-radius:6px;background:#008d57;box-shadow:0 0 0 2px white;pointer-events:none;z-index:9980}
+#canvas [data-socket]{cursor:pointer;touch-action:none}
+#canvas [data-socket].snap>path{fill:#148354;stroke:#58f5a4;stroke-width:5}
+#canvas [data-socket]:hover>path{stroke:#0651ac;stroke-width:3}
+#palette [data-part=color] svg{width:162px}
+#palette [data-part=reflection] svg{width:220px}
+#palette button[data-part]{flex-shrink:0}
+#palette{max-height:530px}
+.picker{position:fixed;z-index:99999;width:228px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:white;box-shadow:0 6px 28px #18335744;border:1px solid #a1b3cc;border-radius:14px}
+.picker button{font-size:15px;margin:0;text-align:center;padding:7px 3px;color:#152135;box-shadow:none;border:1px solid #b7c4d7}
+.picker button[style]:before{content:"";display:inline-block;background:var(--swatch);height:20px;width:20px;border-radius:5px;vertical-align:middle;margin-right:8px}
+@media(max-width:600px){#palette{max-height:230px}#palette button[data-part]{min-width:0}#palette [data-part=color] svg{max-width:100%}}
+.modes{display:flex;gap:6px;margin:4px 0 12px}.modes button{width:auto;flex:1;text-align:center;margin:0;padding:6px 2px;font-size:16px;background:#fff;border:1px solid #a5b4cc;box-shadow:none;color:#23416c}.modes button[aria-pressed=true]{background:#164cb5;color:white;border-color:#164cb5}
+.route{padding:8px 12px;border:1px solid #dce3ed;border-radius:10px;background:white;color:#19283d;font-size:16px;margin:8px 0}.route span,.finish{display:inline-block;border-radius:6px;padding:1px 9px;color:white}
+.finish{display:block;text-align:center;background:#ce2539}.finish.blue{background:#2054cd}.courseRoad .road{margin:5px 0;background:white;color:#172437}.road.reverse{flex-direction:row-reverse}
+.lab .guide{font-size:14px}.lab .tools button{min-width:0}.lab .tools #reset{flex:.8}.lab .tools #check{flex:1.5}.lab nav{margin:8px 0}
+.meter{display:flex;gap:6px;margin:10px 0 4px}.meter i{height:6px;background:#fff6;border-radius:6px;flex:1}.meter .full{background:#138658}
+.hub{margin-top:10px}.hub article button{display:flex;align-items:center;gap:8px;font-size:17px;padding:11px 9px}.hub button small{margin-left:auto;white-space:nowrap}.hub button b{margin:0}.hub h2{font-size:21px}.hub .zone{font-size:14px}
+section.welcome{margin-top:6px}.welcome button{margin-top:7px;font-size:16px;padding:6px 14px}.welcome h1{font-size:clamp(23px,4vw,35px)}.welcome p{font-size:16px}
+#palette{overscroll-behavior:contain}.lab #message:not(:empty){border-radius:12px;background:#eef5ff;color:#153663;padding:12px;margin-top:12px}
+@media(max-width:600px){.lab .tools{gap:4px}.lab .tools button{font-size:13px;padding:9px 1px}.modes button{font-size:14px}.hub article button{font-size:16px}.route{font-size:14px}.lab .bench{margin-top:5px}}
+#where{min-height:36px;display:flex;align-items:center}#where.dock{background:#174cb8;color:white;font-weight:700}#where.snap{background:#057642;color:white}
+.both{display:grid;grid-template-columns:1fr 0 1.2fr 0 1fr;background:white;border:1px solid #8592a1;border-radius:9px;overflow:hidden;color:#24252b;margin-top:8px;align-items:center;text-align:center;font-weight:bold}.both span{padding:12px 0}.both span:nth-child(3){background:#23262b;color:white}.both b{width:28px;transform:translateX(-50%);background:#ffdc49;color:#154aa4;line-height:36px;border-radius:6px;font-size:26px;z-index:1}.courseRoad{text-align:center;margin:8px 0}.courseRoad small{font-size:14px}.trial{max-width:560px;margin:auto}.trial svg{display:block;width:100%;margin:9px 0}.trial .bot{transition:transform .24s linear}.runbar{display:flex;align-items:center;gap:6px;font-size:clamp(14px,3.8vw,17px);flex-wrap:wrap}.runbar>:first-child{margin-right:auto}.runbar button{width:auto;margin:0;font-size:14px;padding:5px 9px;min-height:36px}.trial+div{margin-top:10px}
+.course{position:relative;background:var(--field);border:4px solid var(--ink);border-radius:24px;padding:22px 18px 18px;margin:16px 0;box-shadow:0 6px 0 var(--ink)}
+.town{position:relative;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:var(--rh);--rh:196px}
+.street{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.street .r1{fill:none;stroke:#9a917b;stroke-width:24;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.street .r2{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:10 10;vector-effect:non-scaling-stroke}
+.lot{position:relative;z-index:1;background:none;border:0;padding:66px 2px 4px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.lot .pad{position:relative;width:86px;height:68px;display:grid;place-items:center;border-radius:16px;background:color-mix(in srgb,var(--z) 30%,#fff);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.lot .house{width:58px;height:auto;display:block}
+.lot .flag{position:absolute;right:-10px;top:-34px;width:26px;height:auto;transform-origin:4px 38px}
+.lot.now .pad{outline:4px dashed var(--orange);outline-offset:4px}
+.lot .nm{margin-top:8px;font-size:13px;font-weight:800;line-height:1.3;background:var(--bg);border:2px solid var(--ink);border-radius:8px;padding:0 6px}
+.lot .stars{font-size:13px;letter-spacing:1px;color:var(--orange);min-height:18px;font-weight:800}
+.lot.goal .pad{background:#fff}
+.walk{position:absolute;z-index:2;left:calc((var(--x) + .5) * 100% / var(--c));top:calc(var(--y) * var(--rh) + 2px);transform:translateX(-50%);display:flex;align-items:flex-end;pointer-events:none;transition:left .45s ease-in-out,top .45s ease-in-out}
+.walk img{height:54px;width:auto}.walk img+img{height:62px;margin-left:-10px}
+.sky{position:relative;height:58px;margin:-6px -4px 6px;border-radius:14px;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='58' viewBox='0 0 240 58'%3E%3Cg fill='%23f3bd1c'%3E%3Crect x='6' y='22' width='26' height='36' rx='3'/%3E%3Crect x='38' y='10' width='20' height='48' rx='3'/%3E%3Crect x='64' y='30' width='30' height='28' rx='3'/%3E%3Cpath d='M100 58V30l14-11 14 11v28Z'/%3E%3Crect x='136' y='16' width='22' height='42' rx='3'/%3E%3Crect x='164' y='26' width='34' height='32' rx='3'/%3E%3Crect x='204' y='6' width='24' height='52' rx='3'/%3E%3C/g%3E%3Cg fill='%23ffe38a'%3E%3Crect x='12' y='28' width='5' height='5'/%3E%3Crect x='21' y='28' width='5' height='5'/%3E%3Crect x='12' y='38' width='5' height='5'/%3E%3Crect x='44' y='16' width='8' height='4'/%3E%3Crect x='44' y='26' width='8' height='4'/%3E%3Crect x='44' y='36' width='8' height='4'/%3E%3Crect x='70' y='36' width='6' height='6'/%3E%3Crect x='82' y='36' width='6' height='6'/%3E%3Crect x='110' y='38' width='8' height='10'/%3E%3Crect x='141' y='22' width='12' height='4'/%3E%3Crect x='141' y='32' width='12' height='4'/%3E%3Crect x='170' y='32' width='6' height='6'/%3E%3Crect x='186' y='32' width='6' height='6'/%3E%3Crect x='210' y='12' width='5' height='5'/%3E%3Crect x='218' y='12' width='5' height='5'/%3E%3Crect x='210' y='22' width='5' height='5'/%3E%3Crect x='218' y='22' width='5' height='5'/%3E%3C/g%3E%3C/svg%3E") repeat-x left bottom / 240px 58px,linear-gradient(#ffe27a,#ffd23f)}
+.sky .cloud{position:absolute;top:8px;width:54px;height:auto}
+.sign{position:absolute;left:10px;bottom:0;display:flex;flex-direction:column;align-items:center;z-index:1}
+.sign b{display:block;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 12px;font-size:17px;font-weight:900;line-height:1.9;white-space:nowrap;box-shadow:0 3px 0 var(--ink)}
+.sign i{display:block;width:30px;height:8px;border-left:3px solid var(--ink);border-right:3px solid var(--ink)}
+.blk{position:relative;margin:5px;border-radius:18px;background:#c4e39a;box-shadow:inset 0 0 0 2px rgba(60,110,30,.18)}
+.blk .deco{position:absolute;height:auto}
+.blk .t1{left:6px;top:8px;width:24px}
+.blk .t2{left:28px;top:20px;width:17px}
+.blk .lamp{right:8px;top:10px;width:12px}
+.blk.g{background:#d9d2ef}
+
+.castleGate{position:relative;z-index:1;grid-column:1/-1;grid-row:3;display:flex;align-items:center;justify-content:center;gap:18px;background:#e4dafd;color:#251a40;margin:6px 5px 2px;border:3px solid #251a40;font-size:21px}
+.castleGate span:first-child{position:relative;display:flex}
+.castleGate .house,.examTitle .house{width:62px}
+.castleGate .flag{width:22px;position:absolute;top:-10px;right:-5px}
+.castleGate small{display:block;color:#4b346d}
+.course .town[data-c="5"]{grid-template-rows:var(--rh) var(--rh) auto}
+.town[data-c="5"] .street{height:calc(2 * var(--rh))}
+.town[data-c="3"] .castleGate{grid-column:1/3;grid-row:4;flex-direction:column;gap:2px;font-size:16px;padding:3px}
+.examTitle{display:flex;align-items:center;gap:14px}
+.verdict{font-weight:800;padding:8px 0}.verdict.success{color:#056337}.verdict.adjust{color:#973600}
+.lab #nextExam{text-align:center;color:#211c15}
+.exam button:disabled{opacity:.5;cursor:default}
+.exam details{padding:12px;box-shadow:none;margin:10px 0}
+.exam small{color:#423d33}
+.course{--ink:#1c1a14;--bg:white;--orange:#df5907;--field:#ffd23f;color:var(--ink);padding:14px}
+.course .lot{box-shadow:none;min-width:0;margin:0;color:inherit;width:100%;padding-top:50px}
+.course .lot:hover .pad{background:white;transform:translateY(-3px)}
+.course .lot .nm{margin-top:10px}
+.course .stars{color:#854208;background:#fff9dd;padding:0 6px;border-radius:12px;margin-top:3px;line-height:1.45;font-size:16px}
+.course .town{--rh:183px}
+.course .walk img{height:46px;width:auto}.course .walk img+img{height:52px;margin-left:-7px}
+.mapHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mapHead h1{font-size:clamp(24px,4vw,34px);margin:0}
+.mapHead button{white-space:nowrap;background:#ffd23f;color:#211c15;padding:9px 12px}
+.record{padding:15px 18px;border-radius:16px;background:#fff;border:2px solid #211c15;color:#211c15;margin:18px 0}
+.record p,#statusText{font-size:16px}.record button{color:#211c15;margin:4px 0;font-size:16px}
+.record output,.record input{display:block;padding:10px;background:#eff5ff;border:1px solid #91aad4;border-radius:8px;color:#103b7e;font:bold clamp(16px,2.8vw,23px)/1.6 monospace;user-select:all;overflow-wrap:anywhere;width:100%}
+.record input{user-select:text;font-size:16px}.record form{margin-top:12px}
+@media(max-width:640px){
+.course{padding:8px;border-width:3px}.course .town{--rh:165px}.course .sky{margin:0;height:49px}
+.course .blk{margin:3px}.course .blk .t2,.course .blk .lamp{display:none}
+.course .lot .pad{width:70px;height:58px}.course .lot .house{width:46px}
+.course .lot .nm{font-size:12px;padding:0 2px}
+.course .lot .flag{right:-6px;top:-27px;width:22px}
+.mapHead button{font-size:15px}.record{padding:10px}.record button{font-size:14px}
+}
+#myCode{font-size:26px;letter-spacing:.12em;width:fit-content;padding:4px 14px}
+.record details{border:0;box-shadow:none;padding:10px 0 0;margin:12px 0 0;border-top:1px solid #ccc;border-radius:0;font-size:16px}
+</style>
+<main><header>⚑　CHALLENGER <small>10ミッション ・ つくる 30題 ・ おさらい 43問</small></header><div id="app"></div><footer>ログイン不要。8文字のきろくコードでマップの星と旗を引き継げます。</footer></main>
+<script>
+const zones=['赤で止まろう','もし、どっち？','進んで、調べよう','線をたどろう'];
+const branch=(test,body,other)=>({test,body,other,ifBlock:true});
+const until=(test,body=['go'])=>({test,body}), forever=(...body)=>({repeat:true,body});
+const halt=[until('赤'),'stop'], tone=branch('赤',['sound'],['light']);
+const detect=branch('赤',['stop'],['go']), edge=branch('黒',['right'],['left']);
+const traceToRed=(steering,...after)=>[until('赤',[steering]),'stop',...after];
+const final=traceToRed(edge), dark=branch('50',['right'],['left']);
+const arrival=[until('50'),'stop',tone];
+// 課題ごとに、実行するブロック、問い、正答、誤答２つ、解説を持つ。
+const lessons=[
+[0,'4・17','赤でピタッと止まれ','白い床から出発。青い線の先に、赤い線があるよ。','オレンジのわくの上で色を調べるよ。まだその色でなければ中へ。その色ならわくの下へ進むよ。','青い線ではまだ赤を読んでいないね。矢印のブロックでもう一度前へ進むよ。',[
+[halt,'青い線を読んだら？','前へ進む','止まる','右に曲がる','赤だけがループをぬける合図。青では上向きの矢印を実行するよ。'],
+[halt,'赤を読んだ直後、次の命令は？','移動をやめる','移動を開始する','音を鳴らす','赤になったので、わくの下にある停止の命令へ進むよ。'],
+[[until('青'),'stop'],'センサーの設定を変えたよ。最初に止まるのは？','青い線','赤い線','青と赤の間','水色の中の小さな四角が青。手前の線で止まるよ。'],
+[halt,'青い線で止めたい。どこを変える？','センサーの赤を青にする','矢印を左にする','停止の命令を外す','行き先の色を変えるなら、ループをぬける条件を変えよう。']]],
+[0,'4・17','音より先に止めよう','白い床から赤いマットまで走るよ。赤を読んだら、先に止めてから音を鳴らしたい。','「移動を開始する」は前へ進み始める命令。音より先に止めるには「移動をやめる」をどこに置くかな？ループをぬけることと、車輪を止めることを分けて考えよう。','赤を読んでループをぬけたあとにも、プログラムは下へ続くよ。音を鳴らす命令には車輪を止める役目はないよ。',[
+[[until('赤'),'gap','sound'],'止まってから音を鳴らすには、？？？に何を入れる？','移動をやめる','移動を開始する','ライトをつける','停止の命令を音より先に置くと、止めてから音を鳴らせるよ。'],
+[[until('赤'),'sound','stop'],'音を鳴らす命令が出たとき、停止の命令は？','まだ出ていない','もう出た','赤を読む前に出た','音の次に停止があるね。止めてから鳴らすには順番を入れ替えよう。'],
+[[until('赤',['go','stop']),'sound'],'白い床でも毎回止めてしまう。どこを直す？','停止をわくの外、音の前へ','音をわくの中へ','停止を移動開始の前へ移してわくの中に残す','わくの中では、赤に着く前も停止の命令が出るよ。'],
+[[until('赤'),'light','sound'],'赤を読んだら、光と音の両方より先に止めたい。どうする？','ライトの直前に停止を足す','音を２回鳴らす','赤を青に変える','光や音では移動を止められないよ。停止を自分で入れよう。']]],
+[1,'19','「もし」はいつ調べる？','止まっているロボットのセンサーに、カードを１枚見せてからスタート。','「もし」に来たときの色で決めるよ。条件が合わなければ、中をとばして次へ進むよ。','赤のときだけ音を鳴らす「もし」に青を見せると、音のブロックはとばされるよ。',[
+[[branch('赤',['sound'])],'赤いカードなら？','音が鳴る','光る','何も起きない','赤が条件に合うので、音の命令を実行するよ。'],
+[[branch('赤',['sound'])],'青でプログラムが終わったあとに赤を見せたら？','鳴らない','鳴り続ける','１回鳴る','終わったあとは色を調べないよ。赤で試すにはもう一度スタートしよう。'],
+[[branch('青',['sound']),'light'],'赤いカードなら？','光るだけ','音だけ','音も光も出る','青ではないので音をとばすよ。光はわくの外だから実行するよ。'],
+[[branch('青',['sound']),'light'],'青いカードなら、どの順番？','音 → 光','光 → 音','音だけ','わくの中を実行したあと、外の光へ続くよ。']]],
+[1,'19・21','音と光を使い分けよう','カードを１枚選び、センサーの前に置いてスタート。','「もし」と「でなければ」は分かれ道。上か下のどちらか１つを選ぶよ。','赤なら音、それ以外なら光。黄色も「それ以外」の仲間だよ。',[
+[[tone],'緑のカードでは？','光る','音が鳴る','両方','緑は赤ではないから、下のライトだけだよ。'],
+[[tone],'音だけを鳴らしたい。どのカード？','赤','青','黄','音は上にあるね。上の条件に合う赤を選ぼう。'],
+[[branch('赤',['light'],['sound'])],'上下を入れ替えたよ。赤なら？','光る','音が鳴る','何も起きない','今度は上の段にライトが入っているよ。'],
+[[branch('青',['light'],['sound'])],'赤のときだけ光らせたい。どこを直す？','条件を青から赤に','上下を入れ替える','音を消すだけ','上下だけを替えると青以外は全部光るよ。赤だけを選ぶ条件にしよう。']]],
+[2,'19〜21','走りながら赤をさがせ','白い床の先に広い赤いマットがあるよ。止まってもセンサーはマットの上だよ。','「ずっと」の中では何度も色を調べるよ。前に進むと、センサーの下の床が変わるよ。','白い床では前進。赤いマットに入ると停止。止まったあとも赤を読んでいる間は、また停止の命令が出るよ。',[
+[[forever(detect)],'白い床でスタート。最初の命令は？','前へ進む','移動をやめる','音を鳴らす','白は赤ではないので、下の前進でマットへ近づくよ。'],
+[[forever(detect)],'前に進んで赤いマットに入ったら？','移動をやめる','前進を続ける','左に曲がる','走りながら調べ直しているので、赤を読んだとき上の停止に切り替わるよ。'],
+[[forever(detect)],'赤で止まったあと、赤のままなら？','赤を調べ続けて止まっている','プログラムが終わる','勝手に前進する','停止は車輪への命令。「ずっと」は続いているよ。'],
+[[detect],'「ずっと」を外したよ。白でスタート。あとで赤を見つけて止まれる？','赤を調べ直せない','赤で必ず止まる','白で停止の命令が出る','白で１回だけ調べたら終わり。走っている間も判定を続けるには分岐をわくに入れよう。']]],
+[2,'22・23','２つの「もし」を読もう','１枚のカードを動かさずに見せるよ。色と反射光を先に測ってあるよ。','別々の「もし」は１つ目が当たっても２つ目を調べるよ。反射光は、はね返ってくる光の強さだよ。','黒で反射光10なら、50より小さいね。次が「もし緑なら」だと、黒は当てはまらないよ。',[
+...[
+['緑で反射光40。どの命令が出る？','音 → 光','音だけ','光だけ','40は50より小さく、色も緑。上から両方を実行するよ。'],
+['黒で反射光10なら？','音だけ','光だけ','両方','10は50より小さいけれど、黒は緑ではないよ。'],
+['白で反射光90なら？','どちらも出ない','音だけ','光だけ','90は50より大きく、色も緑ではないね。'],
+['明るい緑で反射光70なら？','光だけ','音だけ','両方','70では音をとばすよ。２つ目の緑は当たるよ。']
+].map(q=>[[branch('50',['sound']),branch('緑',['light'])],...q])]],
+[2,'22〜24','配達先に着いてから調べよう','白い道は反射光90。道の先に広い配達マットを１枚置くよ。赤は30、青は20。今回は、止まった場所でマットの色を読めたときの問題だよ。','まず反射光でマットに着いたことを見つける。止めてから、今いる場所の色で合図を決めよう。','白の90では進むよ。青の20になると50より小さいのでループをぬける。止めてから青を調べるよ。',[
+[arrival,'白い道の上で最初にすることは？','前へ進む','音を鳴らす','光らせる','90は50より大きいので、わくの中の前進を実行するよ。'],
+[arrival,'反射光30でわくをぬけたよ。止めた場所で赤を読めたら、どの順番？','止める → 音','音 → 止める','止める → 光','30でループをぬける。停止した場所は赤なので音だよ。'],
+[arrival,'配達先を青いマットに変えたよ。反射光20でわくをぬけ、止めた場所で青を読めたよ。どの順番？','止める → 光','止める → 音','青を通り過ぎる','青の20でもループをぬけるよ。色は赤ではないので光るよ。'],
+[[tone,until('50'),'stop'],'赤いマットなのに出発時に光った。どこを直す？','分岐全体を停止のあとへ','停止を消す','分岐の赤を青にする','最初に分岐すると出発点の白を調べてしまう。配達先で色を読もう。']]],
+[3,'16・25','黒い線のふちを走ろう','赤い線で止まるよ。黒い線のどちらのふちでも走れるよ。ここでは、下のブロックを読んで動きを考えよう。','黒に入ったら白のほうへ。白に出たら黒のほうへ。前に進みながら、ふちに戻すよ。','黒い線の右のふちなら、白い床から見て黒い線は左。左に曲がって黒を探そう。',[
+[traceToRed(edge),'黒を読んだら？','右に曲がりながら進む','左に曲がりながら進む','止まる','この例では黒のときに上の段の「右」を使うよ。'],
+[traceToRed(edge),'白を読んだら？','左へ','右へ','直進','この例では白のときに下の段の「左」を使うよ。'],
+[traceToRed(branch('黒',['right'],['right'])),'両方とも右だね。線をたどれる直し方は？','どちらか１つだけ左にする','両方を左にする','両方とも右のままにする','黒と白で反対向きに曲がろう。どちらの段を左にしても、走れるふちがあるよ。'],
+[traceToRed(edge),'反対のふちを走りたい。黒を条件にしたままどう直す？','上下の左右を両方入れ替える','上だけ左にする','下だけ右にする','反対のふちでは白と黒の位置も反対。黒で左、白で右にしよう。']]],
+[3,'5・26・27','反射光で右と左を決めよう','赤まで進むよ。赤の手前では、反射光で向きを決めよう。測ってみたら、黒は10、白は90だったよ。','黒と白のまん中は（10＋90）÷２＝50。50より小さければ黒のほう、大きければ白のほうだよ。','黒の10は50より小さい。上の段に入れた向きへ曲がるよ。白の90なら下の段だよ。',[
+[traceToRed(dark),'黒の10を読んだよ。どちらへ？','右へ','左へ','止まる','10は50より小さいから上の段。この例の上の段は右だよ。'],
+[traceToRed(dark),'白の90を読んだよ。どちらへ？','左へ','右へ','止まる','90は50より大きいから下の段。この例の下の段は左だよ。'],
+[traceToRed(dark),'黒10と白90のまん中を求めた式は？','（10＋90）÷２','90−10','90÷２','２つの値を足して２で割るよ。100÷２で50になるよ。'],
+[traceToRed(branch('50',['left'],['right'])),'黒の10で左、白の90で右に曲がるよ。上に進むとき、どちらのふちに合う？','黒線の左のふち','黒線の右のふち','どちらも走れない','左のふちでは、左に白、右に黒があるよ。黒を読んだら左の白へ戻るので、この組み方で走れるよ。']]],
+[3,'25〜27','黒い線をたどって赤で止まれ','黒い線のふちを走るよ。ゴールには線を横切る赤いテープがあるよ。','外のわくでゴールを探し、中の「もし」で曲がる向きを決める。外のわくをぬけた先に停止を置くよ。','赤を読むまでは黒と白で向きを決めるよ。赤を読んだときは、左右を決める前にわくをぬけるよ。',[
+[final,'このプログラムで、赤いテープの手前で白を読んだら？','左に曲がって進む','止まる','右に曲がって進む','まだ赤ではないね。内側で黒か調べて、白だから左だよ。'],
+[final,'外のわくで赤を読んだら？','左右を決めず止まる','黒ではないので左へ','右へ','赤で外のわくをぬける。中の分岐はもう通らないよ。'],
+[[forever(edge)],'このままでは赤がゴールにならない。どう直す？','外を赤までのループにして外に停止を置く','左右を入れ替える','ずっとの下に停止を置くだけ','「ずっと」は自分で終わらないよ。赤でぬけるわくと、その下の停止が必要だよ。'],
+[[until('赤',[edge]),'gap','sound'],'赤で止めてから音を鳴らそう。最後の空欄は？','移動をやめる','右に曲がって進む','移動を開始する','最初のミッションと同じだね。わくの中で左右を選び、外で止めてから音を鳴らすよ。']]]
+];
+const app=document.querySelector('#app'),done=new Set(),num=i=>String(i+1).padStart(2,'0');
+function drawBlocks(program,selected,mini=false,probe=null){
+ const colors={赤:'#ed263c',黒:'#252530',青:'#1566de',緑:'#00a961'};
+ let out='',max=0;
+ const path=(d,fill,stroke='#0003')=>out+='<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-linejoin="round"/>';
+ const box=(x,y,w,h,r,col)=>out+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+col+'" stroke="#0003"/>';
+ function label(x,y,t,fill='white',size=17){
+   out+='<text x="'+x+'" y="'+(y+size*.35)+'" font-size="'+size+'" fill="'+fill+'" stroke="'+(fill==='white'?'#0004':'none')+'" stroke-width="1.6" paint-order="stroke">'+t+'</text>';
+ }
+ const top='h10 l7 6 h14 l7 -6',bottom='l-7 6 h-14 l-7 -6 h-10';
+ function tile(x,y,w,h,col,hat=false){
+   max=Math.max(max,x+w);
+   path('M'+x+' '+(y+5)+'q0 -5 5 -5 '+(hat?'q51 -33 102 0':top)+' H'+(x+w-5)+'q5 0 5 5 v'+(h-10)+'q0 5 -5 5 H'+(x+43)+bottom+'q-5 0 -5 -5Z',col)
+ }
+ function sensor(x,y,test){
+   if(test===''){
+    path('M'+x+' '+y+'l16 -21h118l16 21 -16 21h-118Z','#a36509','#82510d');
+    label(x+35,y,'センサー','white',16);return 150
+   }
+   const ref=!colors[test],w=ref?237:150;
+   path('M'+x+' '+y+'l16 -21h'+(w-32)+'l16 21 -16 21h-'+(w-32)+'Z','#31c6e8');
+   box(x+17,y-14,45,28,14,'#0faacb');label(x+25,y,'A ▾');
+   if(ref){
+     label(x+67,y,'の反射光','white',15);
+     box(x+132,y-14,36,28,4,'#15b1d1');label(x+137,y,'&lt; ▾','white',15);
+     box(x+172,y-14,48,28,14,'white');label(x+181,y,test,'#414654',16)
+   }else{
+     label(x+65,y,'は');box(x+86,y-14,44,28,4,'#16b9d9');box(x+91,y-10,20,20,3,colors[test]);label(x+114,y,'▾');
+   }
+   return w
+ }
+ function motor(x,y){
+   for(let j of [5,0]){
+     box(x+j,y+j,29,29,15,'white');
+     for(let [a,b] of [[14,6],[6,14],[22,14],[14,22]])box(x+j+a-4,y+j+b-4,8,8,4,'#c01989')
+   }
+   label(x+10,y+14,'+','#c01989',12)
+ }
+ function simple(x,y,k){
+   const mid=y+28;
+   if(k==='gap'){out+='<rect x="'+x+'" y="'+(y+6)+'" width="175" height="48" rx="6" stroke="#6b788c" stroke-width="2" stroke-dasharray="6 4" fill="white"/>';label(x+59,mid,'？？？','#465268');return y+55}
+   const widths={go:253,stop:175,left:337,right:337,sound:244,light:214,turnL:310,turnR:310,forward:310};
+   tile(x,y,widths[k],56,k==='sound'?'#bc60ee':k==='light'?'#9766f7':'#fa4bc4');
+   if(k==='sound'){label(x+12,mid,'♫');box(x+42,y+11,93,34,6,'#a33ed1');label(x+53,mid,'Beep ▾');label(x+142,mid,'を鳴らす')}
+   else if(k==='light'){
+     for(let r=0;r<5;r++)for(let c=0;c<5;c++)box(x+12+c*7,y+11+r*7,6,6,1,'white');
+     label(x+59,mid,'を点灯させる')
+   }else{
+     motor(x+10,y+12);
+     if(k==='stop')label(x+54,mid,'移動をやめる');
+     else if(k==='go'){label(x+54,mid,'移動を開始する');box(x+185,y+10,56,36,5,'#e835b0');label(x+193,mid,'↑ ▾','white',21)}
+     else if(k==='left'||k==='right'){box(x+52,y+11,76,34,17,'white');label(x+61,mid,k==='left'?'左: 30':'右: 30','#494e60');label(x+135,mid,'の向きに移動開始する')}
+     else{box(x+52,y+11,48,34,6,'#df309f');label(x+60,mid,({turnL:'←',turnR:'→',forward:'↑'})[k]+' ▾');label(x+108,mid,'の向きに');box(x+182,y+11,32,34,17,'white');label(x+193,mid,'1','#494e60');label(x+220,mid,'回転 移動')}
+   }
+   return y+56
+ }
+ function stack(x,y,list,route=[]){
+   for(const [index,b] of list.entries()){
+     if(selected){
+      const path=JSON.stringify(route).replaceAll('"','&quot;');
+      out+='<g data-between="" data-index="'+index+'" data-slot="'+path+'"><rect x="'+x+'" y="'+(y-5)+'" width="196" height="10" rx="5"/></g>';
+      out+='<g data-node="'+JSON.stringify([...route,index]).replaceAll('"','&quot;')+'">'
+     }
+     if(typeof b==='string'){y=simple(x,y,b);if(selected)out+='</g>';continue}
+     const orange='#ffae17',w=b.repeat?184:b.ifBlock?(b.test==='50'?361:274):(b.test==='50'?414:326);
+     const start=y;
+     const before=out;out='';max=Math.max(max,x+w);let split;
+     if(b.repeat)label(x+14,y+30,'ずっと');
+     else{
+       if(b.ifBlock)label(x+12,y+30,'もし');
+       let sx=x+(b.ifBlock?53:13);
+       if(selected)out+='<g tabindex="0" role="button" aria-label="条件を選ぶ" data-socket="'+JSON.stringify([...route,index]).replaceAll('"','&quot;')+'" '+(!b.test?'data-empty':'')+'>';
+       const sensorWidth=sensor(sx,y+30,b.test);
+       if(selected)out+='</g>';
+       label(sx+sensorWidth+7,y+30,b.ifBlock?'なら':'まで繰り返す')
+     }
+     y=stack(x+24,y+60,b.body,[...route,index,"body"]);
+     if(b.other){split=y;label(x+36,y+23,'でなければ');y=stack(x+24,y+45,b.other,[...route,index,"other"])}
+     const cavity=to=>' H'+(x+67)+bottom+' l-5 5 V'+(to-5)+'q0 5 5 5 '+top+' H'+(x+w-5)+' q5 0 5 5 ';
+     let shape='M'+x+' '+(start+5)+'q0 -5 5 -5 '+top+' H'+(x+w-5)+'q5 0 5 5 v50 q0 5 -5 5 ';
+     if(split)shape+=cavity(split)+'v35 q0 5 -5 5 ';
+     shape+=cavity(y)+'v19 q0 5 -5 5 H'+(x+43)+bottom+'q-5 0 -5 -5Z';
+     const inner=out;out=before;path(shape,orange);out+=inner;
+     if(!b.ifBlock)path('M'+(x+w-14)+' '+(y+8)+'v5q0 4 -4 4h-7v4l-7 -6 7 -6v4h7v-5Z','white');
+     y+=29;if(selected)out+='</g>'
+   }
+   if(mini&&!list.length)y+=18;
+   if(selected&& list.at(-1)?.repeat!==true){
+     const id=JSON.stringify(route),active=id===JSON.stringify(selected);
+     const caption=route.length===0?'ここにつなぐ':route.at(-1)==='other'?'でなければの中':'わくの中';
+     out+='<g data-index="'+list.length+'" tabindex="0" role="button"  aria-label="'+caption+'" data-slot="'+id.replaceAll('"','&quot;')+'">';
+     max=Math.max(max,x+198);
+     box(x+3,y+7,191,41,9,active?'#195cd1':'#e3edff');
+     label(x+14,y+27,'＋ '+caption,active?'white':'#164598',17);
+     out+='</g>';y+=54
+   }
+   return y
+ }
+ if(probe){
+  const w=sensor(2,23,probe)+4;
+  return '<div class="workspace"><svg viewBox="0 0 '+w+' 46" width="'+w+'">'+out+'</svg></div>'
+ }
+ if(!mini){tile(3,20,321,50,'#f6c400',true);label(17,45,'▶');label(49,45,'プログラムがスタートしたとき');}
+ if(selected!==undefined){
+   tile(3,70,368,51,'#fa4bc4');motor(12,78);label(52,95,'移動に使うモーターを');box(225,79,77,32,16,'#ba137b');label(235,95,'B+C ▾');label(306,95,'にする');
+   tile(3,121,311,51,'#fa4bc4');motor(12,129);label(52,146,'移動スピードを');box(180,130,50,32,16,'white');label(194,146,'30','#44495b');label(238,146,'% にする')
+ }
+ const height=stack(3,mini?3:selected!==undefined?172:70,program)+10;
+ return '<div class="workspace"><svg role="img" aria-label="'+describe(program)+'" viewBox="0 0 '+(max+5)+' '+height+'" width="'+(max+5)+'">'+out+'</svg></div>'
+}
+
+// お題、使えるブロック、組み立ての目標、ヒント
+const challenges=[
+ ['白い床をまっすぐ進んで、赤い線を読んだら止まろう。「まで繰り返す」を使うよ。','red blue go stop right',halt,'赤を読む前にすることはわくの中。赤を読んだあとの命令は、わくの下だよ。'],
+ ['赤までまっすぐ進んで、止めてから音を鳴らそう。','red go stop sound light',[...halt,'sound'],'停止と音の順番に注目。先に車輪を止めよう。'],
+ ['スタートしたとき、赤いカードなら１回だけ音を鳴らそう。ほかの色なら何もしないよ。','ifRed ifBlue always sound light',[branch('赤',['sound'])],'１回だけ調べるときは「もし」を使おう。'],
+ ['カードを１回調べよう。赤なら音、それ以外ならライト。','chooseRed chooseBlue ifRed sound light',[tone],'１つの条件で２つの道に分けるよ。'],
+ ['白い床から出発。ずっと色を調べて、赤なら止め、それ以外なら前へ進もう。','always red chooseRed go stop',[forever(detect)],'走りながら何度も調べるため、分岐全体を「ずっと」の中に入れよう。'],
+ ['カードを動かさずに２つ調べるよ。まず反射光が50より小さければ音。次に緑なら光。両方当たることもあるよ。','ifDark ifGreen chooseGreen sound light',[branch('50',['sound']),branch('緑',['light'])],'１つ目が当たっても次を調べるよ。２つの「もし」を同じ深さに置こう。'],
+ ['白い道を進み、反射光が50より小さくなったら停止。止めた場所で赤を読んだら音、それ以外なら光。','low red go stop chooseRed sound light',arrival,'先に反射光で到着を調べよう。止まってから色を読むよ。'],
+ ['黒かどうかで左右を選び、黒線をたどろう。赤い線を読んだら止まろう。','red chooseBlack left right go stop light',final,'外のわくは赤まで。中の「もし」で黒か調べて、わくの下に停止を置こう。'],
+ ['黒は10、白は90。反射光が50より小さいかで左右を選び、赤い線で止まろう。','red chooseDark left right stop sound',traceToRed(dark),'外は色で赤を探すよ。中は反射光で向きを決めて、わくをぬけたら停止だよ。'],
+ ['黒と白で曲がる向きを変えながら、黒線をたどって赤で止まろう。','red chooseBlack go right left stop',final,'最初のミッションの前進を、黒と白で左右を選ぶブロックに変えてみよう。']
+];
+const parts={
+ red:['赤 まで繰り返す',()=>until('赤',[])],blue:['青 まで繰り返す',()=>until('青',[])],low:['反射光 ＜ 50 まで繰り返す',()=>until('50',[])],always:['ずっと',()=>forever()],
+ go:['移動を開始する ↑'],stop:['移動をやめる'],left:['左 30 で進む'],right:['右 30 で進む'],sound:['♪ 音を鳴らす'],light:['▦ ライトをつける']
+};
+for(const [key,color] of Object.entries({Red:'赤',Blue:'青',Green:'緑',Black:'黒',Dark:'50'})){
+ const name=color==='50'?'反射光 ＜ 50':color;
+ parts['if'+key]=['もし '+name+' なら',()=>branch(color,[])];
+ parts['choose'+key]=['もし '+name+' なら／でなければ',()=>branch(color,[],[])];
+}
+const fixes=[
+ ['赤い線で止めたいのに、青を探しているよ。どこを直す？',[until('青'),'stop'],'水色の六角形の中の色をタップしてみよう。'],
+ ['赤で止めてから音を鳴らしたい。音と停止の順番を直そう。',[until('赤'),'sound','stop'],'移動をやめるブロックを音の上へ動かそう。'],
+ ['青ではなく赤いカードのときだけ、１回音を鳴らそう。',[branch('青',['sound'])],'どの色で「もし」の中に入るかな？'],
+ ['赤なら音、それ以外ならライト。上下の命令が逆になったよ。',[branch('赤',['light'],['sound'])],'上が赤、下が赤以外。片方を移してから、もう片方を移そう。'],
+ ['赤なら止め、それ以外なら前進したいのに、白い床で止まったままだよ。',[forever(branch('赤',['go'],['stop']))],'赤を読んだときの上段と、白を読んだときの下段を入れ替えよう。'],
+ ['最初に反射光が50より小さければ音。次に、青ではなく緑ならライト。',[branch('50',['sound']),branch('青',['light'])],'２つ目の「もし」の色だけを見直そう。'],
+ ['配達先で赤なら音、それ以外なら光。白い出発点で光るよ。分岐を正しい場所へ移そう。',[tone,until('50'),'stop'],'「もし」をオレンジの部分から持って、停止の下へ動かそう。'],
+ ['黒でも白でも右に曲がってしまう。線をたどって赤で止まれるように直そう。',traceToRed(branch('黒',['right'],['right'])),'上下のどちらか１つを左に変えよう。どちらを変えるかで、たどるふちが変わるよ。'],
+ ['白90・黒10。赤で止まる条件はそのまま。左右の判定だけ反射光に直そう。',traceToRed(edge),'黒を調べる六角形に、反射光の六角形を重ねよう。'],
+ ['黒線をたどって赤で止めたい。今は走るたびに停止の命令が出るよ。',[until('赤',[edge,'stop'])],'停止をいちばん外のわくの下へ移そう。']
+];
+const extras=[
+ ['白い床から青い線まで、まっすぐ進んで止まろう。',[until('青'),'stop'],'手前の赤い線では止めないよ。'],
+ ['緑までまっすぐ進んで、停止、ライト、音の順に合図しよう。',[until('緑'),'stop','light','sound'],'わくの下に３つの命令を順番につなごう。'],
+ ['緑のときだけライトをつけよう。そのあと、どの色でも１回音を鳴らそう。',[branch('緑',['light']),'sound'],'全員に共通の命令は「もし」の外だよ。'],
+ ['青ならライト、それ以外なら音。カードを１回だけ調べよう。',[branch('青',['light'],['sound'])],'上の段は青のとき、下の段は青以外だよ。'],
+ ['白い床を走りながら、ずっと色を調べよう。黒いマットなら停止、それ以外なら直進。',[forever(branch('黒',['stop'],['go']))],'走っている間にもう一度調べるには、分岐をどこに入れる？'],
+ ['動かさないカードを２回調べるよ。まず赤なら光。次に反射光が50より小さければ音。',[branch('赤',['light']),branch('50',['sound'])],'赤で反射光30なら、光と音が両方出るようにしよう。'],
+ ['白い道を進み、反射光が50より小さくなったら止めよう。止めた場所が青なら光、それ以外なら音。',[until('50'),'stop',branch('青',['light'],['sound'])],'到着を調べるセンサーと、合図を決めるセンサーを分けよう。'],
+ ['色で黒線をたどり、赤い線で止めてからライトをつけよう。',traceToRed(edge,'light'),'わくの外に、停止、ライトの順でつなごう。'],
+ ['白90・黒10。反射光で線をたどり、赤い線で止めてから音を鳴らそう。',traceToRed(dark,'sound'),'赤を読んだら、反射光を調べずにわくをぬけて停止、そのあと音だよ。'],
+ ['色で黒線をたどり、赤い線で止めてから音を鳴らそう。',traceToRed(edge,'sound'),'外のわくで赤を探し、内側で黒かどうかを調べよう。停止と音は外に置こう。']
+];
+const modes=['つくる','なおす','応用'];
+const titles=['赤でピタッと止まれ','止めてから合図しよう','カードを１回調べよう','音と光を使い分けよう','走りながら調べよう','２つの「もし」を使おう','配達先で合図しよう','色で線をたどろう','反射光で線をたどろう','線をたどってゴール！'];
+const learn=['前に進む命令はわくの中。停止はわくをぬけたところに置けたね。','停止・ライト・音の順番は、ブロックを上から読めば分かるよ。','「もし」の中は条件が合うときだけ、外はどの色でも実行するよ。','選んだ色なら上の段、それ以外なら下の段を通るよ。','走りながら何度も調べて、マットの上で停止できる組み方だよ。','２つの「もし」は別々に調べるから、両方の命令が出ることもあるよ。','道を進んだあとに色を読むから、配達先で合図を変えられるね。','黒と白で向きを変えて、赤で止める命令を置けたね。','黒10と白90のまん中は50。反射光で向きを決め、赤で止められたね。','外のわくでゴール、内側の「もし」で左右を決められたね。'];
+let current=0;
+function task(i,m){
+ const [text,palette,goal,hint]=challenges[i];
+ const [extra,answer,tip]=extras[i], [error,seed,clue]=fixes[i];
+ return [m===0?text:m===1?error:extra,palette+(i===9?' sound':''),m===2?answer:goal,[hint,clue,tip][m],m===1?seed:[]]
+}
+function diagram(i,m){
+ if(i>=7){
+ const ends='<b class="finish">赤い線で停止</b>';
+ const black='黒'+(i===8?' 10':''),white='白'+(i===8?' 90':'');
+ return '<div class="courseRoad">'+ends+'<div class="both"><span>'+white+'</span><b>↑</b><span>'+black+'</span><b>↑</b><span>'+white+'</span></div><small>左のふち・右のふち、どちらをたどっても OK</small></div>'
+ }
+ if(i===6)return '<div class="route"><strong>白い道 90</strong> → <b>マット 50未満</b> → 停止した場所で色を読む</div>';
+ if([0,1,4].includes(i)){
+ const color=m===2?({0:'青',1:'緑',4:'黒'})[i]:'赤';
+ return '<div class="route"><strong>白い床　</strong>➜　➜　➜　<span style="background:'+({赤:'#ce2539',緑:'#007449',青:'#2054cd',黒:'#18202e'})[color]+'">'+color+'で停止</span></div>'
+ }
+ return '<div class="route">カードを１枚、センサーの前に置いたままスタート</div>'
+}
+function modeButtons(i,m){
+ return '<div class="modes">'+modes.map((name,j)=>'<button aria-pressed="'+(m===j)+'" onclick="creator('+i+','+j+')">'+(cleared.has(i*3+j)?'✓ ':j+1+'　')+name+'</button>').join('')+'</div>'
+}
+function resume(){
+ const id=nextTask();
+ creator(Math.floor(id/3),id%3)
+}
+function progress(i){return modes.filter((_,m)=>cleared.has(i*3+m)).length}
+
+const drafts=new Map(),cleared=new Set();
+// １周ごとにセンサーを読み直す簡易コース。採点の正解データは使わない。
+function trial(code,i,m,cardColor){
+ const trace=i>=7,card=[2,3,5].includes(i);
+ const color=card?(m===2?({2:'緑',3:'青',5:'赤'})[i]:i===5?'緑':'赤'):
+  m===2?({0:'青',1:'緑',4:'黒',6:'青'})[i]||'赤':'赤';
+ const side=code[0]?.body?.[0]?.body?.[0]==='left'?-1:1;
+ let x=66,y=trace?side*11:0,drive='',lit=false,budget=160,ended=false;
+ const frames=[];
+ function read(){
+  if(card)return cardColor||color;
+  if(x===322)return color;
+  if(i===0&&m===2&&x===194)return '赤';
+  return trace&&Math.abs(y)<16?'黒':'白'
+ }
+ const light=()=>read()==='白'?90:read()==='黒'?10:30;
+ const match=t=>t==='50'?light()<50:read()===t;
+ function frame(label,sound=''){
+  frames.push({x,y,drive,lit,label,sound,color:read(),value:light()})
+ }
+ function tick(){
+  if(drive){
+   x+=32;
+   y+=drive==='left'?-10:drive==='right'?10:0;
+   frame(x>322?'通りすぎた！':Math.abs(y)>36?'線からはなれた！':drive==='left'?'左へ':drive==='right'?'右へ':'前へ',x%64===2?'step':'');
+   if(x>322||Math.abs(y)>36)ended=true
+  }
+ }
+ function run(list){
+  for(const b of list){
+   if(ended)return;
+   if(--budget<0||frames.length>15){ended=true;frame('くり返し中');return}
+   if(typeof b==='string'){
+    if(b==='stop'){drive='';frame('ピタッ！ 停止','stop')}
+    else if(b==='sound')frame('♪ 音を鳴らす','tone');
+    else if(b==='light'){lit=true;frame('ライト点灯')}
+    else drive=b
+   }else if(b.test===''){frame('センサーが空だよ');ended=true}
+   else if(b.ifBlock)run(match(b.test)?b.body:b.other||[]);
+   else while(!ended&&(b.repeat||!match(b.test))){
+    if(--budget<0){frame('くり返し中');ended=true;return}
+    const before=frames.length;
+    run(b.body);
+    if(ended)return;
+    if(drive)tick();
+    else if(frames.length===before||frames.at(-1).sound==='stop'){
+     if(frames.length===before)frame('動いていないよ');
+     ended=true
+    }
+   }
+  }
+ }
+ frame(card?'カードを読むよ':'スタート');
+ run(code);
+ while(!ended&&drive)tick();
+ if(frames.length===1)frame(card?'反応なし':'動いていないよ');
+ return {frames,trace,card,color}
+}
+let audioOn=true,context;
+function unlockAudio(){
+ try{
+  context??=new AudioContext();
+  if(context.state==='suspended')context.resume().catch(()=>{})
+ }catch{}
+}
+function beep(kind){
+ if(!audioOn||!kind||context?.state!=='running')return;
+ const osc=context.createOscillator(),gain=context.createGain(),t=context.currentTime;
+ const length=kind==='tone'?.34:kind==='stop'?.14:.075;
+ osc.frequency.value={step:760,stop:510,tone:1046}[kind];
+ if(kind==='stop')osc.frequency.exponentialRampToValueAtTime(240,t+length);
+ gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.065,t+.008);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+length);
+ osc.connect(gain).connect(context.destination);osc.start(t);osc.stop(t+length)
+}
+function playTrial(host,code,i,m,finish,goalCode){
+ const {frames,trace,card,color}=trial(code,i,m);
+ if(card&&goalCode){
+  // 別の入力で分岐もテスト。動きの違いが出るカードを優先。
+  const others=['白','緑','青','赤','黒'].filter(c=>c!==color);
+  const response=(program,c)=>trial(program,i,m,c).frames.map(f=>f.label).join('|');
+  const second=others.find(c=>response(code,c)!==response(goalCode,c))||others[0];
+  frames.push(...trial(code,i,m,second).frames)
+ }
+ const ink={赤:'#e02c42',青:'#1661db',緑:'#008156',黒:'#182331',白:'#fff'};
+ const panel=document.createElement('div');
+ panel.className='trial';
+ panel.innerHTML=`<div class="runbar"><b>${card?'カード実験':'テスト走行'}</b><button class="mute"></button><button class="skip">とばす</button></div>
+ <svg viewBox="0 0 394 136" aria-label="ロボットの動き">
+ <rect width="394" height="136" rx="12" fill="#fff"/>
+ ${trace?'<path d="M0 68H394" stroke="#182331" stroke-width="32"/>':''}
+ ${card?`<rect class="sample" stroke="#8291a8" x="58" y="14" width="100" height="108" rx="9" fill="${ink[color]}"/>`:
+ `<path d="M322 0V136" stroke="${ink[color]}" stroke-width="16"/>${i===0&&m===2?'<path d="M194 0V136" stroke="#e02c42" stroke-width="16"/>':''}`}
+ <g class="bot" stroke="#142333" stroke-width="2">
+ <g fill="#283849"><rect x="-53" y="-23" width="34" height="12" rx="4"/><rect x="-53" y="11" width="34" height="12" rx="4"/></g>
+ <rect x="-58" y="-15" width="47" height="30" rx="6" fill="#ffcf32"/>
+ <rect x="-51" y="-10" width="20" height="20" rx="4" fill="#fff"/>
+ <path d="M-26 -6L-20 0L-26 6" fill="none" stroke-width="3"/>
+ <path d="M-11 0H0" stroke-width="7"/><circle r="5" stroke="#47bcf9" stroke-width="3"/>
+ <circle class="lamp" cx="-41" r="6" fill="#adbac9"/>
+ </g></svg><div class="runbar"><span></span><strong></strong></div>`;
+ host.replaceChildren(panel);
+ const get=s=>panel.querySelector(s),mute=get('.mute'),skip=get('.skip');
+ function soundLabel(){mute.textContent=audioOn?'音あり':'音なし';mute.setAttribute('aria-pressed',audioOn)}
+ mute.onclick=()=>{audioOn=!audioOn;if(audioOn)unlockAudio();soundLabel()};
+ soundLabel();if(audioOn)unlockAudio();
+ let timer,index=0;
+ function show(f){
+  get('.bot').style.transform='translate('+f.x+'px,'+(68+f.y)+'px) rotate('+(f.drive==='left'?-12:f.drive==='right'?12:0)+'deg)';
+  if(card)get('.sample').setAttribute('fill',ink[f.color]);
+  get('.bot circle').setAttribute('fill',ink[f.color]);
+  get('.lamp').setAttribute('fill',f.lit?'#00eaba':'#adbac9');
+  get('span').textContent='センサー A　'+f.color+([5,6,8].includes(i)?' '+f.value:'');
+  get('strong').textContent=(!card&&!f.drive&&f.x===322&&f.sound!=='stop'?'停止中　':'')+f.label
+ }
+ function done(){
+  clearTimeout(timer);show(frames.at(-1));
+  skip.textContent='もう一度';skip.className='replay';
+  skip.onclick=()=>playTrial(host,code,i,m,finish,goalCode);
+  finish()
+ }
+ function step(){
+  if(!panel.isConnected)return;
+  if(index===frames.length)return done();
+  const f=frames[index++];show(f);beep(f.sound);
+  timer=setTimeout(step,f.sound==='tone'||f.sound==='stop'||card?520:265)
+ }
+ skip.onclick=done;step();panel.scrollIntoView({block:'nearest'})
+}
+
+function creator(i=0,m=0,session=null){
+ const id=i*3+m;
+ const [goal,keys,target,hint,seed]=session?practicalTask(i,m):task(i,m);
+ function draft(code){return {code:JSON.parse(JSON.stringify(code)),history:[],position:code[0]?.repeat?[0,'body']:[]}}
+ if(!session){
+  current=id;
+  if(!drafts.has(id))drafts.set(id,draft(seed))
+ }
+ const d=session?draft(session.code??seed):drafts.get(id);
+ const heading=session?`<nav><button onclick="home()">← ホームへ</button><b>${session.redo?'とき直し':'実技テスト'}</b><small>第 ${session.picks.length+1} / ${session.ids.length} 問</small></nav>
+ <article class="lab"><h2>${goal}</h2>${diagram(i,m)}
+ <p class="guide" id="attempt">${session.first===null?'ブロックを動かして直そう。最初の1回が得点になるよ。':'この問題は採点ずみ。もう一度動かして確かめよう。'}</p>`:
+  '<nav><button onclick="home()">← ホームへ</button><small>ミッション ' +num(i)+' / 10</small><button onclick="intro('+i+')">おさらい</button></nav><article class="lab">'+modeButtons(i,m)+'<h2>'+titles[i]+'</h2><p>'+goal+'</p>'+diagram(i,m)+'<p class="guide">'+(m===1?'色はタップで変更。ブロックは引っぱって移動。棚へ戻すと消せるよ。':'オレンジのわくをつなぎ、水色の六角形をはめよう。色はタップで変更。')+'</p>';
+ app.innerHTML=heading+'<div class="bench"><div id="shelf"><b>ブロック</b><div id="palette"></div><div id="insertLine" hidden></div><div id="bin">ここではなすと削除</div></div><div><div class="tag">🔒 設定ずみ　センサー A</div><div id="canvas"></div><div id="where"></div></div></div><div class="tools"><button id="reset">最初から</button><button id="undo">１つ戻す</button><button id="help">ヒント</button><button id="check" class="go">できた！ 調べる</button></div><div role="status" id="message"></div></article>';
+ const get=id=>document.getElementById(id),msg=get('message');
+ function at(path){return path.reduce((a,k)=>a[k],d.code)}
+ function place(path){return !path.length?'プログラムの一番下':path.at(-1)==='other'?'「でなければ」の中':at(path.slice(0,-1)).ifBlock?'「もし」の中':'くり返しの中'}
+ if(session){
+  get('help').style.display='none';
+  get('check').textContent='できた！ 動かす';
+ }
+ function refresh(){
+  if(session){session.code=d.code;saveExam()}
+  else persist();
+  app.querySelector('.picker')?.remove();
+  msg.textContent='';get('canvas').innerHTML=drawBlocks(d.code,d.position);
+  get('where').textContent='タップで追加　'+place(d.position);
+  for(const el of get('canvas').querySelectorAll('[data-slot]:not([data-between])')){
+   el.onclick=()=>{d.position=JSON.parse(el.dataset.slot);refresh()};
+   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}
+  }
+  for(const slot of canvas.querySelectorAll('[data-socket]'))slot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseSensor(slot)}};
+  get('undo').disabled=!d.history.length;
+ }
+ function notify(t){msg.textContent=t;msg.scrollIntoView({block:'nearest'})}
+ const canvas=get('canvas'),palette=get('palette');
+ const clone=o=>JSON.parse(JSON.stringify(o));
+  const isSensor=k=>k==='color'||k==='reflection';
+ const sensorValue=k=>k==='reflection'?'50':'青';
+ const group=k=>k==='always'?k:k.startsWith('choose')?'choice':k.startsWith('if')?'one':parts[k][1]?'loop':k;
+ function fromKey(k){
+  switch(k){
+   case 'loop':return until('',[]);
+   case 'one':return branch('',[]);
+   case 'choice':return branch('',[],[]);
+   default:return parts[k]?.[1]?.()||k
+  }
+ }
+ function preview(k){return isSensor(k)?drawBlocks([],undefined,true,sensorValue(k)):drawBlocks([fromKey(k)],undefined,true)}
+ function save(){
+  d.history.push(JSON.stringify([d.code,d.position]));
+  if(d.history.length>60)d.history.shift()
+ }
+ function setTest(path,value,old){
+  save();
+  if(old)at(old).test='';
+  at(path).test=value;
+  refresh()
+ }
+ function chooseSensor(slot){
+  const path=JSON.parse(slot.dataset.socket),value=at(path).test;
+  const panel=document.createElement('div');
+  panel.className='picker';
+  const close=()=>panel.remove();
+  const add=(name,fn,color)=>{
+   const button=document.createElement('button');
+   button.textContent=name;
+   if(color)button.style.setProperty('--swatch',color);
+   button.onclick=()=>{close();fn()};
+   panel.append(button)
+  };
+  for(const [name,color] of Object.entries({赤:'#ed263c',青:'#1566de',緑:'#00a961',黒:'#252530'}))add(name,()=>setTest(path,name),color);
+  if(hasLight)add('反射光 ＜ 50',()=>setTest(path,'50'));
+  if(value)add('はずす',()=>setTest(path,''));
+  add('閉じる',()=>{});
+  app.querySelector('.lab').append(panel);
+  const r=slot.getBoundingClientRect();
+  panel.style.left=Math.max(5,Math.min(innerWidth-panel.offsetWidth-5,r.left))+'px';
+  panel.style.top=Math.max(5,Math.min(innerHeight-panel.offsetHeight-5,r.bottom+4))+'px';
+  panel.querySelector('button').focus({preventScroll:true});
+  panel.onkeydown=e=>{if(e.key==='Escape')close()};
+  panel.onfocusout=e=>{if(!panel.contains(e.relatedTarget))close()}
+ }
+ const hasLight=keys.split(' ').some(k=>/Dark|low/.test(k));
+ const shelfKeys=[...new Set(keys.split(' ').map(group))];
+ if(shelfKeys.some(k=>['one','choice','loop'].includes(k))){
+  const atIndex=shelfKeys.findLastIndex(k=>['one','choice','loop','always'].includes(k))+1;
+  shelfKeys.splice(atIndex,0,'color',...(hasLight?['reflection']:[]))
+ }
+ function tap(k){
+  if(!isSensor(k))return drop(k,null,d.position,at(d.position).length);
+  const first=canvas.querySelector('[data-empty]')||canvas.querySelector('[data-socket]');
+  if(!first)return notify('先にオレンジのわくをつなごう。');
+  if(k==='color')chooseSensor(first);
+  else setTest(JSON.parse(first.dataset.socket),'50')
+ }
+
+ function drop(key,source,route,index,remove=false){
+  const copy=clone(d.code),read=p=>p.reduce((a,k)=>a[k],copy);
+  const dest=read(route),item=source?read(source.slice(0,-1))[source.at(-1)]:fromKey(key);
+  if(source){
+   const parent=read(source.slice(0,-1)),n=source.at(-1);
+   parent.splice(n,1);
+   if(parent===dest&&n<index)index--
+  }
+  if(!remove)dest.splice(index,0,item);
+  let total=0,position=[];
+  function valid(nodes,path){
+   return nodes.every((node,j)=>{
+    if(++total>12||path.length>4)return false;
+    if(typeof node==='string')return true;
+    if(node.repeat&&j!==nodes.length-1)return false;
+    if(node===item)position=[...path,j,'body'];
+    return valid(node.body,[...path,j,'body'])&&(!node.other||valid(node.other,[...path,j,'other']))
+   })
+  }
+  if(!valid(copy,[]))return notify('「ずっと」は最後に置こう。わくは２重まで、ブロックは12個までだよ。');
+  if(JSON.stringify(copy)===JSON.stringify(d.code))return;
+  d.history.push(JSON.stringify([d.code,d.position]));
+  if(d.history.length>60)d.history.shift();
+  d.code=copy;d.position=!source&&typeof item==='string'?route:position;
+  refresh()
+ }
+ for(const k of shelfKeys){
+  const btn=document.createElement('button');
+  btn.setAttribute('aria-label',({loop:'まで繰り返す',one:'もし',choice:'もし・でなければ',color:'色センサー',reflection:'反射光'})[k]||parts[k][0]);btn.dataset.part=k;
+  btn.innerHTML=preview(k);
+  btn.onclick=e=>{if(!e.detail)tap(k)};
+  palette.append(btn)
+ }
+ function start(e){
+  if(e.target.closest('[data-slot]'))return;
+  if(e.pointerType==='touch'&&e.target.closest('#canvas svg')&&!e.target.closest('[data-node]')){
+   const top=canvas.scrollTop,y=e.clientY;
+   canvas.setPointerCapture(e.pointerId);
+   canvas.onpointermove=ev=>{canvas.scrollTop=top+y-ev.clientY};
+   canvas.onlostpointercapture=()=>{canvas.onpointermove=null};
+   return
+  }
+  const el=e.target.closest('[data-part],[data-socket],[data-node]');
+  if(!el||!e.isPrimary||e.button!==0)return;
+  e.preventDefault();
+  const key=el.dataset.part,old=el.dataset.socket?JSON.parse(el.dataset.socket):null;
+  const probe=old?at(old).test:isSensor(key)?sensorValue(key):null;
+  const src=key||old?null:JSON.parse(el.dataset.node);
+  const startX=e.clientX,startY=e.clientY,pid=e.pointerId;
+  let ghost,hit,trash=false,frame,x=startX,y=startY;
+  const lab=app.querySelector('.lab'),bin=get('bin');
+  lab.setPointerCapture(pid);
+  function find(){
+   const rect=canvas.getBoundingClientRect(),br=bin.getBoundingClientRect();
+   trash=!!(src||old)&&x>=br.left&&x<=br.right&&y>=br.top&&y<=br.bottom;
+   bin.classList.toggle('hot',trash);
+   hit?.classList.remove('snap');hit=null;
+   let min=Infinity;
+   if(!trash&&x>=rect.left-12&&x<=rect.right+12&&y>=rect.top-10&&y<=rect.bottom+12){
+    if(probe){
+     for(const slot of canvas.querySelectorAll('[data-socket]')){
+      const r=slot.getBoundingClientRect(),dist=Math.abs(y-(r.top+r.bottom)/2)+Math.max(0,r.left-x,x-r.right);
+      if(dist<46&&dist<min&&r.bottom>rect.top&&r.top<rect.bottom){min=dist;hit=slot}
+     }
+    }else for(const slot of canvas.querySelectorAll('[data-slot]')){
+     const path=JSON.parse(slot.dataset.slot);
+     if(src&&src.every((v,i)=>path[i]===v))continue;
+     const r=slot.getBoundingClientRect(),cy=r.top+r.height/2;
+     if(cy<rect.top||cy>rect.bottom)continue;
+     const score=Math.abs(cy-y)+Math.max(0,r.left-x,x-r.right)*.18;
+     if(score<min&&score<(slot.hasAttribute('data-between')?25:76)){hit=slot;min=score}
+    }
+   }
+   const last=get('where'),end=last.getBoundingClientRect();
+   if(!trash&&!probe&&last.classList.contains('dock')&&x>=end.left&&x<=end.right&&y>=end.top-4&&y<=end.bottom+5)hit=last;
+   hit?.classList.add('snap');
+   const line=get('insertLine');
+   line.hidden=!hit?.hasAttribute('data-between');
+   if(!line.hidden){
+    const box=hit.getBoundingClientRect();
+    line.style.cssText='left:'+box.left+'px;top:'+box.top+'px;width:'+box.width+'px'
+   }
+   ghost.style.transform='translate('+Math.round(x-ghost.offsetWidth*.36)+'px,'+Math.round(y-ghost.offsetHeight-10)+'px) rotate('+(hit?0:-3)+'deg)';
+   if(probe){
+    const r=hit?.getBoundingClientRect();
+    ghost.style.transform='translate('+Math.round((r?r.left+r.width/2:x)-ghost.offsetWidth/2)+'px,'+Math.round((r?r.top+r.height/2:y)-ghost.offsetHeight/2)+'px)';
+   }
+   ghost.style.opacity=hit?'.76':'1';
+  }
+  function scroll(){
+   const r=canvas.getBoundingClientRect();
+   if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){
+    const old=canvas.scrollTop;canvas.scrollTop+=y<r.top+35?-7:y>r.bottom-35?7:0;
+    if(old!==canvas.scrollTop)find()
+   }
+   frame=requestAnimationFrame(scroll)
+  }
+  function move(ev){
+   if(ev.pointerId!==pid)return;
+   x=ev.clientX;y=ev.clientY;
+   if(!ghost){
+    if(old&&!probe)return;
+    if(Math.hypot(x-startX,y-startY)<5)return;
+    ghost=document.createElement('div');ghost.className='flying';
+    ghost.innerHTML=probe?drawBlocks([],undefined,true,probe):drawBlocks([src?at(src):fromKey(key)],undefined,true);
+    document.body.append(ghost);el.classList.add('carried');lab.classList.add('dragging');
+    if(src||old)bin.classList.add('visible');
+    if(!probe&&d.code.at(-1)?.repeat!==true){
+     const last=get('where');last.classList.add('dock');last.dataset.slot='[]';last.dataset.index=d.code.length;
+     last.textContent='＋ わくの外・一番下につなぐ'
+    }
+    frame=requestAnimationFrame(scroll)
+   }
+   find()
+  }
+  function finish(ev){
+   if(ev.pointerId!==pid)return;
+   lab.removeEventListener('pointermove',move);lab.removeEventListener('pointerup',finish);lab.removeEventListener('lostpointercapture',finish);lab.removeEventListener('pointercancel',finish);
+   if(ghost&&ev.type==='pointerup')move(ev);
+   get('insertLine').hidden=true;cancelAnimationFrame(frame);ghost?.remove();el.classList.remove('carried');lab.classList.remove('dragging');
+   bin.classList.remove('visible','hot');hit?.classList.remove('snap');
+   get('where').classList.remove('dock');
+   get('where').textContent='タップで追加　'+place(d.position);
+   if(ev.type!=='pointerup')return;
+   if(!ghost){if(old&&Math.hypot(x-startX,y-startY)<6)chooseSensor(el);else if(key)tap(key);return}
+   if(old&&!probe)return;
+   if(probe){
+    if(trash)setTest(old,'');
+    else if(hit)setTest(JSON.parse(hit.dataset.socket),probe,old);
+    else notify('水色の六角形は、オレンジの「センサー」の穴にはめよう。');
+    return
+   }
+   if(trash)drop(key,src,[],0,true);
+   else if(hit)drop(key,src,JSON.parse(hit.dataset.slot),Number(hit.dataset.index));
+  }
+  lab.addEventListener('pointermove',move);lab.addEventListener('pointerup',finish);lab.addEventListener('pointercancel',finish);lab.addEventListener('lostpointercapture',finish)
+ }
+ canvas.onpointerdown=palette.onpointerdown=start;
+ get('undo').onclick=()=>{if(d.history.length){[d.code,d.position]=JSON.parse(d.history.pop());refresh()}};
+ get('reset').onclick=()=>{save();d.code=clone(seed);d.position=seed[0]?.repeat?[0,'body']:[];refresh()};
+ get('help').onclick=()=>{
+  notify(hint);
+  const more=document.createElement('details');
+  more.innerHTML='<summary>組み方の例を見る</summary>'+examples(target);
+  msg.append(more);more.scrollIntoView({block:'nearest'})
+ };
+ get('check').onclick=()=>{
+  const problem=diagnose(d.code,target);
+  if(!d.code.length)return notify(problem);
+  if(session){
+   app.querySelector('.picker')?.remove();
+   if(session.first===null){session.first=!problem;saveExam()}
+   const controls=app.querySelectorAll('.bench,.tools');
+   controls.forEach(el=>el.inert=true);
+   playTrial(msg,d.code,i,m,()=>{
+    controls.forEach(el=>el.inert=false);
+    get('attempt').textContent='採点ずみ。もう一度動かしても点数は変わらないよ。';
+    practicalFeedback(session,msg,problem,target)
+   },target);
+   return
+  }
+  playTrial(msg,d.code,i,m,()=>{
+   const result=document.createElement('div');
+   msg.append(result);result.textContent=problem||'完成！ '+learn[i];
+   if(problem)return result.scrollIntoView({block:'nearest'});
+   cleared.add(id);persist();
+   const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=document.createElement('button');next.textContent=cleared.size===30?'全30題クリア！ ホームへ':m<2?'次は「'+modes[m+1]+'」 →':'マップへ →';next.onclick=()=>cleared.size===30||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);msg.append(next);next.scrollIntoView({block:'nearest'})
+  })
+ };
+ refresh();scrollTo(0,0)
+}
+function examples(program){
+ const flip=v=>v==='left'?'right':v==='right'?'left':v;
+ const turn=program[0]?.body?.[0]?.body?.[0];
+ if(!['left','right'].includes(turn))return drawBlocks(program,null);
+ const opposite=JSON.parse(JSON.stringify(program,(_,v)=>flip(v)));
+ return [program,opposite].map(p=>'<b>黒線の'+(p[0].body[0].body[0]==='left'?'左':'右')+'のふちを走る例</b>'+drawBlocks(p,null)).join('')
+}
+function diagnose(actual,goal,area='設定の下'){
+ for(let n=0;n<Math.max(actual.length,goal.length);n++){
+  const a=actual[n],g=goal[n],where=area+'の'+(n+1)+'個目';
+  if(!g)return a==='stop'?'ここで止めると、走っている途中でも止まるよ。停止をわくの外に置いてみよう。':where+'はなくてもできるよ。１つもどしてみよう。';
+  if(!a)return g==='stop'?'わくをぬけたあと、車輪を止める命令はどこかな？ 一番下の＋を選ぼう。':area+'に、まだ命令が必要だよ。＋を選んで足そう。';
+  if(typeof g==='string'){
+   if(a!==g)return g==='stop'?'合図を出す前に移動を止めよう。':where+'を見直そう。'+(g==='left'||g==='right'?'黒と白のどちらから、どちらへ戻すかな？':'お題の動きと合っているかな？');
+  }else{
+   if(typeof a==='string'||!!a.repeat!==!!g.repeat||!!a.ifBlock!==!!g.ifBlock||!!a.other!==!!g.other)
+    return where+'を見直そう。'+(g.repeat?'ずっと調べ続けるわくが必要だよ。':g.ifBlock?(g.other?'２つの道に分けるわくを使おう。':'１つの条件を調べる「もし」を使おう。'):'終わりの条件があるくり返しを使おう。');
+   if(a.test==='')return where+'の六角形が空いているよ。水色のセンサーをはめよう。';
+   if(a.test!==g.test)return where+'のセンサーを確認しよう。'+(g.test==='50'?'色の名前ではなく反射光を使うよ。':'何色を調べるのかな？');
+   // ライントレースでは、左右の組を逆にしても同じ課題を満たす。
+   const steerPair=g.body.length===1&&g.other?.length===1&&['left','right'].includes(g.body[0])&&['left','right'].includes(g.other[0])&&g.body[0]!==g.other[0];
+   if(steerPair&&a.body.length===1&&a.other.length===1&&[a.body[0],a.other[0]].every(v=>v==='left'||v==='right')){
+    if(a.body[0]===a.other[0])return '黒でも白でも同じ向きに曲がっているよ。どちらか１つだけ反対に変えよう。';
+    continue
+   }
+   const error=diagnose(a.body,g.body,g.ifBlock?'「もし」の中':'くり返しの中')||(g.other&&diagnose(a.other,g.other,'「でなければ」の中'));
+   if(error)return error
+  }
+ }
+ return ''
+}
+
+function describe(list){
+ const names={go:'前進開始',stop:'移動をやめる',gap:'空欄',sound:'音',light:'光',left:'左へ進む',right:'右へ進む'};
+ return list.map(b=>typeof b==='string'?names[b]:(b.repeat?'ずっと':(b.ifBlock?'もし':'')+(b.test==='50'?'反射光が50より小さい':b.test)+(b.ifBlock?'なら':'まで繰り返す'))+'【'+describe(b.body)+(b.other?'、でなければ'+describe(b.other):'')+'】').join('、')
+}
+const tasks={
+ 1:['赤で止めてから音を鳴らそう', ['赤まで前進をくり返す','移動をやめる','音を鳴らす'],[...halt,'sound'],['白い床から赤まで進むには？','音を出す前に車輪を止めよう。','止めたあとに合図しよう。']],
+ 6:['配達先で止めてから合図しよう',['反射光が50より小さくなるまで前進','移動をやめる','赤なら音、それ以外なら光'],arrival,['出発点では白を読んでいるよ。先にマットを探そう。','色を調べる前にその場に止めよう。','今いる場所の色を使って合図しよう。']],
+ 9:['線をたどり、赤で止めてから音を鳴らそう',['赤までくり返す（わくの始まり）','黒と白で反対向きに曲がりながら進む','わくの終わり','移動をやめる','音を鳴らす'],[...final,'sound'],['何色まで線をたどるのかな？','進みながら何度も左右を決めたいね。','赤に着くまでは止めないよ。わくを閉じよう。','音より先に車輪を止めよう。','最後に音で知らせよう。']]
+};
+const built=new Set();
+function arrange(i){
+ const [title,steps,model,tips]=tasks[i],chosen=[];
+ const options=steps.map((_,n)=>n);
+ do{for(let n=options.length-1;n>0;n--){const r=Math.floor(Math.random()*(n+1));[options[n],options[r]]=[options[r],options[n]]}}while(options.every((v,n)=>v===n));
+ app.innerHTML='<nav><button onclick="intro('+i+')">← もどる</button>並べかえ</nav><article><h2>'+title+'</h2><p>上から実行する順にカードを押そう。</p><ol></ol><div id="tray"></div><div role="status" id="feedback"></div><div id="actions"></div></article>';
+ const tray=app.querySelector('#tray'),fb=app.querySelector('#feedback'),actions=app.querySelector('#actions');
+ function render(){
+  tray.innerHTML='';actions.innerHTML='';fb.textContent='';
+  app.querySelector('ol').innerHTML=chosen.map(n=>'<li>'+steps[n]+'</li>').join('');
+  function button(parent,label,fn){const el=document.createElement('button');el.textContent=label;el.onclick=fn;parent.append(el)}
+  for(const n of options)if(!chosen.includes(n))button(tray,steps[n],()=>{chosen.push(n);render()});
+  if(chosen.length)button(actions,'１つもどす',()=>{chosen.pop();render()});
+  if(chosen.length===steps.length){
+   const bad=chosen.findIndex((v,n)=>v!==n);
+   if(bad>=0){
+    fb.textContent=(bad+1)+'番目を見直そう。'+tips[bad];
+    button(actions,'そこから直す',()=>{chosen.length=bad;render()})
+   }else{
+    built.add(i);persist();fb.innerHTML='完成！ ブロックでも見てみよう。'+examples(model);actions.innerHTML='';
+    button(actions,'ホームへ',home)
+   }
+   fb.scrollIntoView({block:'nearest'})
+  }
+ }
+ render();scrollTo(0,0)
+}
+
+const clues=[
+ ['青と赤は同じ色かな？','赤のときはわくのすぐ下を見よう。','小さな四角の色に注目。','行き先の色は水色の中だよ。'],
+ ['車輪を止める命令はどれ？','音と停止のどちらが上かな？','白のときもわくの中は全部通るよ。','光より先に命令を出す位置を探そう。'],
+ ['カードと条件の色を比べよう。','もう一度調べるわくはある？','ライトはわくの中？ 外？','音のあと、わくの下も見よう。'],
+ ['緑は赤の仲間かな？','音が入っている段を見よう。','上の段の命令が変わっているよ。','赤だけを選べる条件を探そう。'],
+ ['白は上と下のどちらを通る？','今はもう白い床ではないよ。','車輪が止まっても「ずっと」は終わるかな？','色を調べる所に戻る道はある？'],
+ ['40と50を比べてから、色も調べよう。','黒と緑は同じかな？','90は50より小さいかな？ 白は緑かな？','最初が外れても２つ目を調べるよ。'],
+ ['90のときはまだマットの手前だよ。','わくの下のピンクと、音のどちらが先？','マットに着く条件と音を鳴らす条件を分けよう。','最初の「もし」のとき、床は何色？'],
+ ['黒から白へ戻るには？','白のときの下の段を見よう。','両方が同じ向きでは、片方にしか曲がれないね。','上だけ替えたら両方とも同じ向きにならないかな？'],
+ ['10と50を比べて、上の段か下の段か決めよう。','90は50より大きいね。どの段かな？','２つの数の平均を出そう。','黒で左へ曲がったとき、左に白があるのはどちらのふちかな？'],
+ ['最初に赤かどうか、次に黒かどうかを調べよう。','外のわくをぬけたら中を通るかな？','「ずっと」からぬける合図はある？','02で使った車輪を止める命令を思い出そう。']
+];
+const solved=new Set(),review=new Set();
+const key=(i,j)=>4*i+j;
+const count=i=>[0,1,2,3].filter(j=>solved.has(key(i,j))).length;
+const retry=()=>{const id=review.values().next().value;if(id!==undefined)show(Math.floor(id/4),id%4,true);else home()};
+function notes(i){
+ const [,,,scene,tip,example]=lessons[i];
+ return '<p>'+scene+'</p>'+(i>=7?diagram(i,null):'')+'<details class="tip"><summary>考え方と例を見る</summary><p>'+tip+'</p><p><b>たとえば</b>　'+example+'</p></details>'
+}
+function intro(i){
+ const [g,l,t,scene,tip,example]=lessons[i];
+ const j=[0,1,2,3].find(n=>!solved.has(key(i,n)))??0;
+ app.innerHTML='<nav><button onclick="creator('+i+','+(Math.floor(current/3)===i?current%3:0)+')">← つくる</button>レッスン '+l+'</nav><article><span class="zone">MISSION '+num(i)+'</span><h2>'+t+'</h2>'+notes(i)+'<button class="go" onclick="show('+i+','+j+')">'+(j?'つづきから':'問題にすすむ')+' →</button><div class="numbers">'+[0,1,2,3].map(n=>'<button onclick="show('+i+','+n+')">'+(n+1)+(review.has(key(i,n))?' ↻':solved.has(key(i,n))?' ✓':'')+'</button>').join('')+'</div></article>';
+ if(tasks[i])app.querySelector('article').insertAdjacentHTML('beforeend','<button onclick="arrange('+i+')">並べかえに挑戦 '+(built.has(i)?'✓':'→')+'</button>');
+ app.querySelector('details').open=true;scrollTo(0,0)
+}
+function show(i,j=0,again=false){
+ const [g,l,t,scene,tip,example,questions]=lessons[i], [program,q,right,a,b,why]=questions[j],id=key(i,j);
+ let wrong=false;
+ app.innerHTML='<nav><button onclick="home()">← ホームへ</button><small>'+num(i)+'　'+(again?'とき直し':'問題 '+(j+1)+' / 4')+'</small></nav><article><h2>'+t+'</h2>'+notes(i)+drawBlocks(program)+'<h3>'+q+'</h3><div id="answers"></div><div id="feedback" role="status"></div><div id="actions"></div></article>';
+ const answers=document.querySelector('#answers'),fb=document.querySelector('#feedback'),actions=document.querySelector('#actions');
+ function action(title,fn){let btn=document.createElement('button');btn.textContent=title;btn.onclick=fn;actions.append(btn)}
+ const order=[right,a,b];for(let n=2;n>0;n--){const r=Math.floor(Math.random()*(n+1));[order[n],order[r]]=[order[r],order[n]]}
+ for(const value of order){
+  let btn=document.createElement('button');btn.textContent=value;answers.append(btn);
+  btn.onclick=()=>{
+   if(value!==right){
+    review.add(id);wrong=true;done.delete(i);persist();btn.disabled=true;btn.className='miss';
+    const last=answers.querySelectorAll('.miss').length===2;
+    fb.innerHTML=last?'ここを確認しよう。'+why:'ヒント　'+clues[i][j];
+    fb.style.color='#91370a';
+    if(last){for(let el of answers.children)el.disabled=true;action('もう一度とく',()=>show(i,j,again))}
+   }else{
+    btn.className='passed';for(let el of answers.children)el.disabled=true;
+    solved.add(id);if(!wrong)review.delete(id);persist();
+    if(count(i)===4&&![...review].some(v=>Math.floor(v/4)===i))done.add(i);
+    fb.style.color='#126538';fb.textContent='正解！ '+why;
+    if(again)action(review.size?'次のとき直し →':'ホームに戻る',retry);
+    else if(j<3)action('次の問題 →',()=>show(i,j+1));
+    else{
+     if(tasks[i])action('並べかえに挑戦 →',()=>arrange(i));const local=[...review].find(v=>Math.floor(v/4)===i);
+     if(local!==undefined)action('まちがえた問題をとく ↻',()=>show(i,local%4,true));
+     const left=[0,1,2,3].find(n=>!solved.has(key(i,n)));
+     if(left!==undefined)action('残りの問題へ',()=>show(i,left));
+     else if(i<9)action('次のミッション →',()=>intro(i+1));
+     action('ホームへ',home)
+    }
+   }
+   (actions.lastChild||fb).scrollIntoView({block:'nearest'})
+  }
+ }
+ scrollTo(0,0)
+}
+const lotPos = (k, C) => { const r = Math.floor(k / C), c = r % 2 ? C - 1 - k % C : k % C; return [c, r]; };
+const HOUSE = (col, n) => '<svg class="house" viewBox="0 0 64 60" aria-hidden="true"><path d="M5 28 32 5 59 28Z" fill="' + col + '" stroke="#1c1a14" stroke-width="3" stroke-linejoin="round"/><rect x="11" y="26" width="42" height="31" rx="3" fill="#fff" stroke="#1c1a14" stroke-width="3"/><text x="32" y="49" text-anchor="middle" font-size="20" font-weight="800" fill="#1c1a14">' + n + '</text></svg>';
+const CASTLE = '<svg class="house" viewBox="0 0 64 60" aria-hidden="true"><path d="M30 18V3" stroke="#1c1a14" stroke-width="3" stroke-linecap="round"/><path d="M31 4h15l-4 4 4 4H31Z" fill="#f2690d" stroke="#1c1a14" stroke-width="2" stroke-linejoin="round"/><path d="M7 57V20h9v6h7v-6h18v6h7v-6h9v37Z" fill="#1c1a14"/><rect x="26" y="43" width="12" height="14" rx="6" fill="#ffd23f"/><text x="32" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#ffd23f">GO</text></svg>';
+const FLAG = '<svg class="flag" viewBox="0 0 28 40" aria-hidden="true"><path d="M5 38V3" stroke="#1c1a14" stroke-width="3" stroke-linecap="round"/><path d="M6 4h18l-5 6 5 6H6Z" fill="#e8402a" stroke="#1c1a14" stroke-width="2" stroke-linejoin="round"/></svg>';
+const TREE = '<svg class="deco t1" viewBox="0 0 24 32" aria-hidden="true"><rect x="10" y="18" width="4" height="13" rx="1" fill="#8a6a3c"/><circle cx="12" cy="12" r="10" fill="#5fb04a" stroke="#3d7d2e" stroke-width="2"/></svg>';
+const TREE2 = TREE.replace('t1', 't2');
+const LAMP = '<svg class="deco lamp" viewBox="0 0 12 40" aria-hidden="true"><rect x="5" y="8" width="2.5" height="31" fill="#6b6455"/><rect x="2" y="1" width="8" height="8" rx="3" fill="#fff3b0" stroke="#6b6455" stroke-width="2"/></svg>';
+const CLOUD = (x) => '<svg class="cloud" style="left:' + x + '" viewBox="0 0 54 22" aria-hidden="true"><path d="M10 21a8 8 0 0 1 1-15 11 11 0 0 1 20-2 9 9 0 0 1 14 6 6 6 0 0 1-1 11Z" fill="#fff" opacity=".85"/></svg>';
+function walkTo(from, to) {
+  const el = app.querySelector('.walk'); if (!el || from >= to) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const [c, r] = lotPos(to, townCols()); el.style.setProperty('--x', c); el.style.setProperty('--y', r); return; }
+  let k = from;
+  const step = () => { if (!el.isConnected || k >= to) return; k++; const [c, r] = lotPos(k, townCols()); el.style.setProperty('--x', c); el.style.setProperty('--y', r); setTimeout(step, 550); };
+  setTimeout(step, 400);
+}
+const friends='<img alt="" src="data:image/webp;base64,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"><img alt="" src="data:image/webp;base64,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">';
+// きろくコード v1。実践30、正解40、とき直し40、並べかえ3、版2、CRC10。
+const alphabet='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const storageKey='robodan.challenger.v1';
+const groups=[[cleared,30],[solved,40],[review,40],[built,[1,6,9]]];
+function eachMark(fn){
+ for(const [set,range] of groups)
+  for(const id of Array.isArray(range)?range:Array.from({length:range},(_,i)=>i))fn(set,id)
+}
+function checksum(n){
+ let r=0;
+ n<<=10n;
+ for(let i=124n;i>=0n;i--){
+  r=(r<<1)^Number(n>>i&1n);
+  if(r&1024)r^=0x633
+ }
+ return BigInt(r)
+}
+// 8文字は実践30題の星＋誤入力検出10ビット。自動保存は従来の全記録を維持。
+function makeCode(){
+ let n=0n;
+ for(let id=0;id<30;id++)n=n*2n+BigInt(cleared.has(id));
+ n=n*1024n+checksum(n);
+ let code='';
+ for(let i=0;i<8;i++){code=alphabet[Number(n&31n)]+code;n>>=5n}
+ return code
+}
+function backupCode(){
+ let n=1n;
+ eachMark((s,id)=>{n=n*2n+BigInt(s.has(id))});
+ n=n*1024n+checksum(n);
+ let code='';
+ for(let i=0;i<25;i++){code=alphabet[Number(n&31n)]+code;n>>=5n}
+ return code.match(/.{5}/g).join('-')
+}
+function readCode(text){
+ const raw=text.normalize('NFKC').toUpperCase().replace(/[\s-]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+ if(raw.length!==8&&raw.length!==25)return;
+ let n=0n;
+ for(const ch of raw){
+  const v=alphabet.indexOf(ch);if(v<0)return;
+  n=n*32n+BigInt(v)
+ }
+ if(checksum(n>>10n)!==(n&1023n))return;
+ const data=new Map(groups.map(([set])=>[set,new Set()]));
+ if(raw.length===8){
+  for(let i=0;i<30;i++)if(n>>BigInt(39-i)&1n)data.get(cleared).add(i);
+  data.mapOnly=true;
+  return data
+ }
+ if((n>>123n)!==1n)return;
+ let bit=122n;
+ eachMark((set,id)=>{if(n>>bit--&1n)data.get(set).add(id)});
+ return data
+}
+function combine(data){
+ // 一度でも自力で正解した記録を優先。片方だけの要復習も残す。
+ for(let i=0;i<40;i++){
+  const mastered=solved.has(i)&&!review.has(i)||data.get(solved).has(i)&&!data.get(review).has(i);
+  if(mastered)review.delete(i);
+  else if(data.get(review).has(i))review.add(i)
+ }
+ for(const set of [cleared,solved,built])for(const id of data.get(set))set.add(id)
+}
+let stored=false,unreadable=false,lastSave;
+function validDraft(list,depth=0){
+ return Array.isArray(list)&&list.length<=12&&list.every(b=>depth<=2&&(
+  typeof b==='string'?['go','left','right','stop','sound','light'].includes(b):
+  b&&typeof b==='object'&&(b.repeat===true||['','赤','緑','黒','青','白','50'].includes(b.test))&&
+  validDraft(b.body,depth+1)&&(b.other===undefined||validDraft(b.other,depth+1))))
+}
+function restore(){
+ try{
+  const saved=lastSave=localStorage.getItem(storageKey);
+  if(!saved)return;
+  const state=JSON.parse(saved),data=readCode(state.code);
+  if(!data){unreadable=true;return}
+  combine(data);
+  if(Number.isInteger(state.current)&&state.current>=0&&state.current<30)current=state.current;
+  for(const [id,code] of state.drafts){
+   if(Number.isInteger(id)&&id>=0&&id<30&&validDraft(code))drafts.set(id,{code,history:[],position:[]})
+  }
+ }catch{unreadable=true}
+}
+function persist(){
+ try{
+  if(unreadable)return;
+  // 別タブで増えた星や、こちらで触っていない下書きも残す。
+  const latest=localStorage.getItem(storageKey);
+  if(latest&&latest!==lastSave){
+   const remote=JSON.parse(latest),data=readCode(remote.code);
+   if(!data){stored=false;return}
+   combine(data);
+   const prior=new Map(lastSave?JSON.parse(lastSave).drafts:[]);
+   for(const [id,code] of remote.drafts){
+    if(id===current&&app.querySelector(".lab"))continue;
+    if(Number.isInteger(id)&&id>=0&&id<30&&validDraft(code)&&JSON.stringify(drafts.get(id)?.code)===JSON.stringify(prior.get(id)))
+     drafts.set(id,{code,history:[],position:[]})
+   }
+  }
+  const state=JSON.stringify({code:backupCode(),current,drafts:[...drafts].map(([id,d])=>[id,d.code])});
+  localStorage.setItem(storageKey,state);
+  stored=localStorage.getItem(storageKey)===state;
+  if(stored)lastSave=state
+ }catch{stored=false}
+}
+function recordPanel(){
+ return `<div class="record"><h2>きろくコード</h2>
+ <b>実践 ${cleared.size} / 30　おさらい ${solved.size+built.size} / 43</b>
+ <p>${stored?'このブラウザに自動保存中。作りかけも残るよ。':'ここでは自動保存できません。閉じる前にコードをひかえてね。'}</p>
+ <output id="myCode">${makeCode()}</output>
+ <p>この8文字で、マップの星と旗を引き継げるよ。</p>
+ <button id="copyCode">コピー</button> <button id="enterCode">コードを入れる</button>
+ <div role="status" id="notice"></div>
+ <form hidden id="importForm"><label>前のきろくコード<input required autocomplete="off" id="oldCode" maxlength="60" placeholder="英数字8文字"></label>
+ <button>中身を見る</button><div id="checkCode" role="status"></div></form>
+ <details><summary>おさらいも一緒に移す</summary>
+ <p>下のバックアップをコピーして、別の端末の「コードを入れる」に貼ってね。作りかけは含まれません。</p>
+ <output id="backup">${backupCode()}</output><button id="copyAll">バックアップをコピー</button><div role="status" id="backupNote"></div></details></div>`
+}
+function wireRecord(){
+ const get=id=>document.getElementById(id),field=get('oldCode'),preview=get('checkCode');
+ get('copyCode').onclick=()=>copy(get('myCode'),get('notice'));
+ get('copyAll').onclick=()=>copy(get('backup'),get('backupNote'));
+ async function copy(out,notice){
+  try{await navigator.clipboard.writeText(out.textContent);notice.textContent='コピーしたよ！ メモに貼って残そう。'}
+  catch{getSelection()?.selectAllChildren(out);notice.textContent='コードを選んでコピーするか、写真に撮ってね。'}
+ };
+ get('enterCode').onclick=()=>{get('importForm').hidden=false;field.focus()};
+ field.oninput=()=>preview.replaceChildren();
+ get('importForm').onsubmit=e=>{
+  e.preventDefault();
+  const data=readCode(field.value);
+  if(!data){preview.textContent='コードを確認してね。今の記録は変わっていないよ。';return}
+  const imported=data.get(cleared);
+  preview.innerHTML=`<b>実践 ${imported.size} / 30　${data.mapOnly?'おさらいはそのまま':'おさらい '+(data.get(solved).size+data.get(built).size)+' / 43'}</b><br>${lessons.map((_,i)=>num(i)+'　'+modes.map((_,m)=>imported.has(i*3+m)?'★':'☆').join('')).join('　 ')}<p>今のクリアも残して、両方の記録を合わせるよ。</p><button type="button" class="go">このきろくを入れる</button>`;
+  preview.querySelector('button').onclick=()=>{
+   combine(data);current=nextTask();home();
+   get('statusText').textContent='記録を合わせたよ！ 新しいコードをひかえてね。'
+  };
+  preview.scrollIntoView({block:'nearest'})
+ }
+}
+// 実技は通常の課題とは別の下書きで開始。最初に動かした結果だけ採点する。
+function practicalTask(i,m){
+ const [,palette,target,hint,fix]=task(i,m);
+ const goal=task(i,m===1?0:m)[0];
+ const basic=[
+  [until('赤')],
+  [...halt],
+  [branch('赤',['light'])],
+  [branch('青',['sound'],['light'])],
+  [forever(branch('赤',['stop'],[]))],
+  [branch('50',['sound']),branch('緑',[])],
+  [until('50'),'stop',branch('赤',['light'],['sound'])],
+  [until('赤',[edge])],
+  traceToRed(branch('50',['left'],['left'])),
+  traceToRed(branch('黒',['left'],['left']))
+ ];
+ const advanced=[
+  [until('赤'),'stop'],
+  [until('緑'),'stop','sound','light'],
+  [branch('緑',['sound']),'light'],
+  [branch('青',['sound'],['light'])],
+  [forever(branch('赤',['stop'],['go']))],
+  [branch('50',['sound']),branch('赤',['light'])],
+  [until('50'),'stop',branch('赤',['light'],['sound'])],
+  [...final],
+  [until('赤',[dark]),'sound','stop'],
+  [until('赤',[edge,'stop']),'sound']
+ ];
+ const seed=m===0?basic[i]:m===2?advanced[i]:i===8?traceToRed(branch('緑',['right'],['left'])):fix;
+ return [goal,palette,target,hint,seed]
+}
+const examKey=storageKey+'.practical2',examSize=10,passScore=8;
+let best=-1,previous=[],exam=null,examSaved=true;
+function shuffled(items){
+ const a=items.slice();
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]
+ }
+ return a
+}
+function drawExam(){
+ // 各ステージから前回と違う1問を選び、最初はライントレースにする。
+ const ids=shuffled(Array.from({length:examSize},(_,i)=>{
+  const pool=[0,1,2].map(j=>3*i+j).filter(id=>!previous.includes(id));
+  return shuffled(pool)[0]
+ }));
+ const k=ids.findIndex(id=>id>=21);
+ [ids[0],ids[k]]=[ids[k],ids[0]];
+ return ids
+}
+function saveExam(){
+ try{
+  localStorage.setItem(examKey,JSON.stringify({best,previous,exam}));
+  examSaved=true
+ }catch{examSaved=false}
+}
+function loadExam(){
+ const valid=ids=>Array.isArray(ids)&&ids.length<=examSize&&new Set(ids.map(id=>Math.floor(id/3))).size===ids.length&&ids.every(id=>Number.isInteger(id)&&id>=0&&id<30);
+ try{
+  const s=JSON.parse(localStorage.getItem(examKey));
+  if(!s)return;
+  if(Number.isInteger(s.best)&&s.best>=0&&s.best<=examSize)best=s.best;
+  if(valid(s.previous)&&s.previous.length===examSize)previous=s.previous;
+  const e=s.exam;
+  if(e&&valid(e.ids)&&e.ids.length&&(e.redo===true||e.ids.length===examSize)&&Array.isArray(e.picks)&&e.picks.length<=e.ids.length&&e.picks.every(n=>typeof n==='boolean')&&(e.code===null||validDraft(e.code))&&[null,true,false].includes(e.first))exam=e
+ }catch{examSaved=false}
+}
+const bestText=()=>best<0?`全${examSize}問 ・ ${passScore}問で合格`:`最高 ${best} / ${examSize} 問`+(best>=passScore?'　合格！':'');
+function examLobby(){
+ if(exam)return examPage();
+ app.innerHTML=`<nav><button onclick="home()">← ホームへ</button>ゴール</nav>
+ <article class="exam"><div class="examTitle">${CASTLE}<h2>お城の実技テスト</h2></div>
+ <p>ブロックを直して「できた！ 動かす」を押そう。ロボットが動いたら、すぐに正解がわかるよ。</p>
+ <p>各ステージから1問ずつ、全${examSize}問。最初の1回で${passScore}問できたら合格！ うまくいかなかったら、その場で何度でも直せるよ。</p>
+ <small>${examSaved?'続きと最高点はこのブラウザに保存。8文字のコードはマップ用だよ。':'この画面を閉じると記録が消えるよ。'}</small>
+ ${best>=0?'<p>'+bestText()+'</p>':''}
+ <button id="startExam" class="go">ブロックに挑戦 →</button></article>`;
+ document.getElementById('startExam').onclick=()=>startExam();
+ scrollTo(0,0)
+}
+function startExam(mistakes){
+ const ids=mistakes?shuffled(mistakes):drawExam();
+ if(!mistakes)previous=ids;
+ exam={ids,picks:[],redo:!!mistakes,code:null,first:null};
+ saveExam();examPage()
+}
+function examPage(){
+ const id=exam.ids[exam.picks.length];
+ if(id===undefined)return examResult();
+ creator(Math.floor(id/3),id%3,exam)
+}
+function practicalFeedback(session,msg,problem,target){
+ if(session!==exam)return;
+ const result=document.createElement('div');
+ result.className='verdict '+(problem?'adjust':'success');
+ result.textContent=problem?'もう一歩！ '+problem:session.first?'正解！ お題どおりに動いたよ！':'直せたね！ 今度は成功！';
+ msg.append(result);
+ if(problem){
+  const again=document.createElement('button');
+  again.textContent='ブロックを直す';
+  again.onclick=()=>document.querySelector('.bench').scrollIntoView({block:'center'});
+  msg.append(again);
+  const answer=document.createElement('details');
+  answer.innerHTML='<summary>正解のブロックを見る</summary>'+examples(target);
+  msg.append(answer)
+ }
+ const next=document.createElement('button');
+ next.className='go';next.id='nextExam';
+ next.textContent=session.picks.length+1===session.ids.length?'結果を見る →':'次のお題へ →';
+ next.onclick=()=>{
+  session.picks.push(session.first);session.code=null;session.first=null;
+  saveExam();examPage()
+ };
+ msg.append(next);next.scrollIntoView({block:'nearest'})
+}
+function examResult(){
+ const {ids,picks,redo}=exam,missed=ids.filter((_,k)=>!picks[k]),score=ids.length-missed.length;
+ if(!redo)best=Math.max(best,score);
+ const weak=[...new Set(missed.map(id=>Math.floor(id/3)))].sort((a,b)=>a-b);
+ app.innerHTML=`<article class="exam"><div class="examTitle">${CASTLE}<h2>${redo?(missed.length?'もう一度、挑戦しよう':'とき直し成功！'):score>=passScore?'合格！':'あと'+(passScore-score)+'問で合格！'}</h2></div>
+ <h1>初回で成功　${score} / ${ids.length} 問</h1><p>${redo?'練習は最高記録に含めないよ':bestText()}</p>
+ ${weak.length?'<b>もう一度やってみよう</b><p>'+weak.map(i=>num(i)+' '+shortNames[i]).join(' ・ ')+'</p><button class="go" id="redoExam">初回でできなかった '+missed.length+' 問をとく →</button>':'全問正解！'}
+ <button onclick="startExam()">新しい${examSize}問に挑戦</button><button onclick="home()">ホームへ</button></article>`;
+ if(missed.length)document.getElementById('redoExam').onclick=()=>startExam(missed);
+ exam=null;saveExam();scrollTo(0,0)
+}
+function nextTask(){
+ return Array.from({length:30},(_,i)=>(current+i)%30).find(id=>!cleared.has(id))??0
+}
+const townCols=()=>innerWidth<580?3:5;
+const shortNames=['赤で止まれ','停止と合図','もし、赤なら','音と光','走って判定','２つのもし','配達ロボ','色で走ろう','反射光','赤で停止'];
+const colors=['#3d97e0','#f08a24','#9067d8','#1f9e78'];
+let lastLot;
+function home(){
+ persist();
+ const cols=townCols(),rows=Math.ceil(10/cols),won=cleared.size===30;
+ const id=nextTask(),at=won?9:Math.floor(id/3);
+ const pts=[],lots=lessons.map(([zone],i)=>{
+  const [x,y]=lotPos(i,cols),n=progress(i),pos='grid-column:'+(x+1)+';grid-row:'+(y+1);
+  pts.push((x+.5)+','+(y+.55));
+  return `<div class="blk" style="${pos}">${TREE}${i%2?LAMP:TREE2}</div>
+  <button class="lot ${i===at?'now':''}" style="${pos};--z:${colors[zone]}" aria-label="${num(i)} ${titles[i]} ${n}題クリア" onclick="creator(${i},${Math.max(0,modes.findIndex((_,m)=>!cleared.has(i*3+m)))})">
+  <span class="pad">${HOUSE(colors[zone],num(i))}${n===3?FLAG:''}</span>
+  <span class="nm">${shortNames[i]}</span><span class="stars">${modes.map((_,m)=>cleared.has(3*i+m)?'★':'☆').join('')}</span></button>`
+ }).join('');
+ if(cols===3)pts.push("1.5,3.55");
+ const start=Math.min(lastLot??at,at),[x,y]=lotPos(start,cols);
+ app.innerHTML=`<div class="mapHead"><div><b>チャレンジャー　★ ${cleared.size} / 30</b>
+ <h1>${won?'全10ステージ制覇！':'ロボ団タウン'}</h1></div>
+ <button class="go" onclick="${won?'examLobby()':'resume()'}">${won?'実技テスト':num(at)+' '+modes[id%3]} →</button></div>
+ <div id="statusText">${won?'旗が10本そろったよ！':'家を選んで「つくる・なおす・応用」の星を３つ集めると、旗が立つよ。'}</div>
+ <div class="course"><div class="sky">${CLOUD('46%')+CLOUD('77%')}<span class="sign"><b>旗　${lessons.filter((_,i)=>progress(i)===3).length} / 10</b><i></i></span></div>
+ <div class="town" data-c="${cols}" style="--c:${cols}">${lots}
+ <button class="castleGate" onclick="examLobby()"><span>${CASTLE}${best>=passScore?FLAG:''}</span><span>ゴール！ 実技テスト<small>${exam?(exam.redo?'とき直し':'続き')+'　第'+Math.min(exam.picks.length+1,exam.ids.length)+'問から':bestText()}</small></span></button>
+ <svg class="street" viewBox="0 0 ${cols} ${rows}" preserveAspectRatio="none" aria-hidden="true"><polyline class="r1" points="${pts.join(' ')}"/><polyline class="r2" points="${pts.join(' ')}"/></svg>
+ <div class="walk" style="--x:${x};--y:${y}">${friends}</div></div></div>
+ ${review.size?'<button class="go" onclick="retry()">まちがえた問題をとく（'+review.size+'問）</button>':''}
+ ${recordPanel()}`;
+ walkTo(start,at);lastLot=at;wireRecord();scrollTo(0,0)
+}
+addEventListener('resize',()=>{const town=app.querySelector('.town');if(town&&+town.dataset.c!==townCols())home()});
+
+restore();loadExam();home()
+</script></html>
