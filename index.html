@@ -49,7 +49,7 @@
 #palette button[data-part]{flex-shrink:0}
 #palette{max-height:530px}
 .picker{position:fixed;z-index:99999;width:228px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:white;box-shadow:0 6px 28px #18335744;border:1px solid #a1b3cc;border-radius:14px}
-.picker button{font-size:15px;margin:0;text-align:center;padding:7px 3px;color:#152135;box-shadow:none;border:1px solid #b7c4d7}
+.picker button{touch-action:manipulation;min-height:44px;font-size:16px;margin:0;text-align:center;padding:7px 3px;color:#152135;box-shadow:none;border:1px solid #b7c4d7}
 .picker button[style]:before{content:"";display:inline-block;background:var(--swatch);height:20px;width:20px;border-radius:5px;vertical-align:middle;margin-right:8px}
 @media(max-width:600px){#palette{max-height:230px}#palette button[data-part]{min-width:0}#palette [data-part=color] svg{max-width:100%}}
 .modes{display:flex;gap:6px;margin:4px 0 12px}.modes button{width:auto;flex:1;text-align:center;margin:0;padding:6px 2px;font-size:16px;background:#fff;border:1px solid #a5b4cc;box-shadow:none;color:#23416c}.modes button[aria-pressed=true]{background:#164cb5;color:white;border-color:#164cb5}
@@ -512,6 +512,11 @@ function playTrial(host,code,i,m,finish,goalCode){
  skip.onclick=done;step();panel.scrollIntoView({block:'nearest'})
 }
 
+// タッチではボタンの click より先に focusout が起きることがある。
+document.addEventListener('pointerdown',e=>{
+ const panel=app.querySelector('.picker');
+ if(panel&&!panel.contains(e.target))panel.remove()
+},true);
 function creator(i=0,m=0,session=null){
  const id=i*3+m;
  const [goal,keys,target,hint,seed]=session?practicalTask(i,m):task(i,m);
@@ -543,7 +548,7 @@ function creator(i=0,m=0,session=null){
    el.onclick=()=>{d.position=JSON.parse(el.dataset.slot);refresh()};
    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}
   }
-  for(const slot of canvas.querySelectorAll('[data-socket]'))slot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseSensor(slot)}};
+  for(const slot of canvas.querySelectorAll('[data-socket]'))slot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseSensor(slot,true)}};
   get('undo').disabled=!d.history.length;
  }
  function notify(t){msg.textContent=t;msg.scrollIntoView({block:'nearest'})}
@@ -571,7 +576,8 @@ function creator(i=0,m=0,session=null){
   at(path).test=value;
   refresh()
  }
- function chooseSensor(slot){
+ function chooseSensor(slot,keyboard=false){
+  app.querySelector('.picker')?.remove();
   const path=JSON.parse(slot.dataset.socket),value=at(path).test;
   const panel=document.createElement('div');
   panel.className='picker';
@@ -591,9 +597,9 @@ function creator(i=0,m=0,session=null){
   const r=slot.getBoundingClientRect();
   panel.style.left=Math.max(5,Math.min(innerWidth-panel.offsetWidth-5,r.left))+'px';
   panel.style.top=Math.max(5,Math.min(innerHeight-panel.offsetHeight-5,r.bottom+4))+'px';
-  panel.querySelector('button').focus({preventScroll:true});
+  if(keyboard)panel.querySelector('button').focus({preventScroll:true});
   panel.onkeydown=e=>{if(e.key==='Escape')close()};
-  panel.onfocusout=e=>{if(!panel.contains(e.relatedTarget))close()}
+  panel.onfocusout=e=>{if(e.relatedTarget&&!panel.contains(e.relatedTarget))close()}
  }
  const hasLight=keys.split(' ').some(k=>/Dark|low/.test(k));
  const shelfKeys=[...new Set(keys.split(' ').map(group))];
@@ -601,11 +607,11 @@ function creator(i=0,m=0,session=null){
   const atIndex=shelfKeys.findLastIndex(k=>['one','choice','loop','always'].includes(k))+1;
   shelfKeys.splice(atIndex,0,'color',...(hasLight?['reflection']:[]))
  }
- function tap(k){
+ function tap(k,keyboard=false){
   if(!isSensor(k))return drop(k,null,d.position,at(d.position).length);
   const first=canvas.querySelector('[data-empty]')||canvas.querySelector('[data-socket]');
   if(!first)return notify('先にオレンジのわくをつなごう。');
-  if(k==='color')chooseSensor(first);
+  if(k==='color')chooseSensor(first,keyboard);
   else setTest(JSON.parse(first.dataset.socket),'50')
  }
 
@@ -639,7 +645,7 @@ function creator(i=0,m=0,session=null){
   const btn=document.createElement('button');
   btn.setAttribute('aria-label',({loop:'まで繰り返す',one:'もし',choice:'もし・でなければ',color:'色センサー',reflection:'反射光'})[k]||parts[k][0]);btn.dataset.part=k;
   btn.innerHTML=preview(k);
-  btn.onclick=e=>{if(!e.detail)tap(k)};
+  btn.onclick=e=>{if(!e.detail)tap(k,true)};
   palette.append(btn)
  }
  function start(e){
@@ -655,6 +661,7 @@ function creator(i=0,m=0,session=null){
   if(!el||!e.isPrimary||e.button!==0)return;
   e.preventDefault();
   const key=el.dataset.part,old=el.dataset.socket?JSON.parse(el.dataset.socket):null;
+  const tapSlop=e.pointerType==='touch'&&(old||isSensor(key))?14:5;
   const probe=old?at(old).test:isSensor(key)?sensorValue(key):null;
   const src=key||old?null:JSON.parse(el.dataset.node);
   const startX=e.clientX,startY=e.clientY,pid=e.pointerId;
@@ -711,7 +718,7 @@ function creator(i=0,m=0,session=null){
    x=ev.clientX;y=ev.clientY;
    if(!ghost){
     if(old&&!probe)return;
-    if(Math.hypot(x-startX,y-startY)<5)return;
+    if(Math.hypot(x-startX,y-startY)<tapSlop)return;
     ghost=document.createElement('div');ghost.className='flying';
     ghost.innerHTML=probe?drawBlocks([],undefined,true,probe):drawBlocks([src?at(src):fromKey(key)],undefined,true);
     document.body.append(ghost);el.classList.add('carried');lab.classList.add('dragging');
@@ -733,10 +740,15 @@ function creator(i=0,m=0,session=null){
    get('where').classList.remove('dock');
    get('where').textContent='タップで追加　'+place(d.position);
    if(ev.type!=='pointerup')return;
-   if(!ghost){if(old&&Math.hypot(x-startX,y-startY)<6)chooseSensor(el);else if(key)tap(key);return}
+   if(!ghost){
+    if(old&&Math.hypot(x-startX,y-startY)<tapSlop)chooseSensor(el);
+    else if(key)tap(key);
+    return
+   }
    if(old&&!probe)return;
    if(probe){
     if(trash)setTest(old,'');
+    else if(old&&hit===el&&e.pointerType==='touch')chooseSensor(el);
     else if(hit)setTest(JSON.parse(hit.dataset.socket),probe,old);
     else notify('水色の六角形は、オレンジの「センサー」の穴にはめよう。');
     return
