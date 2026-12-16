@@ -384,21 +384,34 @@ function progress(i){return modes.filter((_,m)=>cleared.has(i*3+m)).length}
 
 const drafts=new Map(),cleared=new Set();
 // １周ごとにセンサーを読み直す簡易コース。採点の正解データは使わない。
-function trial(code,i,m,cardColor){
+function trial(code,i,m,cardColor,reflection,probe=false){
  const trace=i>=7,card=[2,3,5].includes(i);
  const color=card?(m===2?({2:'緑',3:'青',5:'赤'})[i]:i===5?'緑':'赤'):
   m===2?({0:'青',1:'緑',4:'黒',6:'青'})[i]||'赤':'赤';
- const side=code[0]?.body?.[0]?.body?.[0]==='left'?-1:1;
+ // 先頭に停止などがあっても、黒を読んだときの曲がり方でふちを選ぶ。
+ function firstTurn(list){
+  for(const b of list){
+   if(b==='left'||b==='right')return b;
+   if(typeof b!=='string'){
+    const turn=firstTurn(b.ifBlock&&!['黒','50'].includes(b.test)?b.other||[]:b.body);
+    if(turn)return turn
+   }
+  }
+ }
+ const side=trace&&firstTurn(code)==='left'?-1:1;
  let x=66,y=trace?side*11:0,drive='',lit=false,budget=160,ended=false;
  const frames=[];
+ let removed=false;
  function read(){
   if(card)return cardColor||color;
-  if(x===322)return color;
+  if(i===4&&x===194&&cardColor)return cardColor;
+  if(x===322)return removed?'白':i===4?color:cardColor||color;
   if(i===0&&m===2&&x===194)return '赤';
   return trace&&Math.abs(y)<16?'黒':'白'
  }
- const light=()=>read()==='白'?90:read()==='黒'?10:30;
- const match=t=>t==='50'?light()<50:read()===t;
+ const light=()=>reflection??(read()==='白'?90:read()==='黒'?10:30);
+ // 反射光の課題では、色だけ変えても明るさで曲がれるかを試す。
+ const match=t=>t==='50'?light()<50:(probe&&i===8&&read()!=='赤'?'緑':read())===t;
  function frame(label,sound=''){
   frames.push({x,y,drive,lit,label,sound,color:read(),value:light()})
  }
@@ -415,9 +428,9 @@ function trial(code,i,m,cardColor){
    if(ended)return;
    if(--budget<0||frames.length>15){ended=true;frame('くり返し中');return}
    if(typeof b==='string'){
-    if(b==='stop'){drive='';frame('ピタッ！ 停止','stop')}
+    if(b==='stop'){if(drive){drive='';frame('ピタッ！ 停止','stop')}}
     else if(b==='sound')frame('♪ 音を鳴らす','tone');
-    else if(b==='light'){lit=true;frame('ライト点灯')}
+    else if(b==='light'){if(!lit){lit=true;frame('ライト点灯')}}
     else drive=b
    }else if(b.test===''){frame('センサーが空だよ');ended=true}
    else if(b.ifBlock)run(match(b.test)?b.body:b.other||[]);
@@ -428,6 +441,10 @@ function trial(code,i,m,cardColor){
     if(ended)return;
     if(drive)tick();
     else if(frames.length===before||frames.at(-1).sound==='stop'){
+     // 「ずっと」は停止してからマットを外すと再び進む。
+     if(probe&&i===4&&x===322&&!removed&&b.repeat){
+      removed=true;continue
+     }
      if(frames.length===before)frame('動いていないよ');
      ended=true
     }
@@ -438,7 +455,7 @@ function trial(code,i,m,cardColor){
  run(code);
  while(!ended&&drive)tick();
  if(frames.length===1)frame(card?'反応なし':'動いていないよ');
- return {frames,trace,card,color}
+ return {frames,trace,card,color,side}
 }
 let audioOn=true,context;
 function unlockAudio(){
@@ -768,7 +785,7 @@ function creator(i=0,m=0,session=null){
   msg.append(more);more.scrollIntoView({block:'nearest'})
  };
  get('check').onclick=()=>{
-  const problem=diagnose(d.code,target);
+  const problem=grade(d.code,target,i,m);
   if(!d.code.length)return notify(problem);
   if(session){
    app.querySelector('.picker')?.remove();
@@ -784,7 +801,7 @@ function creator(i=0,m=0,session=null){
   }
   playTrial(msg,d.code,i,m,()=>{
    const result=document.createElement('div');
-   msg.append(result);result.textContent=problem||'完成！ '+learn[i];
+   msg.append(result);result.textContent=problem||(diagnose(d.code,target)?'完成！ お題どおりに動いたよ！':'完成！ '+learn[i]);
    if(problem)return result.scrollIntoView({block:'nearest'});
    cleared.add(id);persist();
    const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=document.createElement('button');next.textContent=cleared.size===30?'全30題クリア！ ホームへ':m<2?'次は「'+modes[m+1]+'」 →':'マップへ →';next.onclick=()=>cleared.size===30||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);msg.append(next);next.scrollIntoView({block:'nearest'})
@@ -798,6 +815,46 @@ function examples(program){
  if(!['left','right'].includes(turn))return drawBlocks(program,null);
  const opposite=JSON.parse(JSON.stringify(program,(_,v)=>flip(v)));
  return [program,opposite].map(p=>'<b>黒線の'+(p[0].body[0].body[0]==='left'?'左':'右')+'のふちを走る例</b>'+drawBlocks(p,null)).join('')
+}
+// 正誤は試走の結果で決める。見本との構造比較はヒントにだけ使う。
+function grade(code,target,i,m){
+ const cases=[[]];
+ if([2,3,5].includes(i)){
+  for(const color of ['赤','青','緑','黒','白']){
+   for(const value of i===5?[30,50,70]:[undefined])cases.push([color,value])
+  }
+ }else if(i===6)cases.push(['赤'],['青'],['緑'],['黒']);
+ else if(i===4||i===8){
+  cases.push([undefined,undefined,true]);
+  if(i===4)for(const floor of ['赤','青','緑','黒']){
+   if(floor!==(m===2?'黒':'赤'))cases.push([floor])
+  }
+ }
+ function behavior({frames,side}){
+  return JSON.stringify(frames.map(f=>[
+   f.x,f.y*side,f.drive==='left'?-side:f.drive==='right'?side:f.drive,
+   f.lit,f.sound,f.drive==='left'||f.drive==='right'?'曲がる':f.label
+  ]))
+ }
+ for(const args of cases){
+  const actual=trial(code,i,m,...args),expected=trial(target,i,m,...args);
+  if(behavior(actual)!==behavior(expected)){
+   if(args[2])return i===4?'止まったあとも、ずっと色を調べ続けよう。':'反射光が50より小さいかで左右を選ぼう。';
+   if(i===4&&args.length)return args[0]+'の床でも、ゴールの色までは前に進もう。';
+   if(args.length){
+    const test=args[0]+(args[1]===undefined?'':'・反射光'+args[1]);
+    return test+'のときの音やライトの動きを見直そう。'
+   }
+   const signals=run=>run.frames.filter(f=>f.sound==='stop'||f.sound==='tone'||f.label==='ライト点灯').map(f=>f.label);
+   const want=signals(expected),got=signals(actual);
+   if(want.includes('♪ 音を鳴らす')&&!got.includes('♪ 音を鳴らす'))return '音を鳴らすところまで動けているかな？';
+   if(want.includes('ライト点灯')&&!got.includes('ライト点灯'))return 'ライトをつける命令を確かめよう。';
+   if(want.join()!==got.join()&&got.includes('ピタッ！ 停止'))return '止まる場所と、音やライトの順番を見直そう。';
+   return diagnose(code,target)||'止まる場所と合図を見直そう。'
+  }
+
+ }
+ return ''
 }
 function diagnose(actual,goal,area='設定の下'){
  for(let n=0;n<Math.max(actual.length,goal.length);n++){
