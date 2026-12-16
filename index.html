@@ -20,7 +20,12 @@
 .flying{position:fixed;z-index:9999;pointer-events:none;top:0;left:0;filter:drop-shadow(0 6px 5px #18335749);width:max-content;max-width:230px}
 .flying svg{display:block;max-width:100%;height:auto;max-height:164px}
 .lab,.flying{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#bin{display:none;position:absolute;inset:0;background:#ffedeaf2;color:#ad281b;align-items:center;justify-content:center;font-weight:bold;pointer-events:none}#bin.visible{display:flex}#bin.hot{background:#b92316;color:white}
+#bin{display:none;position:absolute;inset:0;background:#ffedeaf2;color:#ad281b;align-items:center;justify-content:center;font-weight:bold;pointer-events:none}#bin.visible{display:flex;text-align:center;padding:8px;font-size:16px}
+.picker.erase{grid-template-columns:1fr auto;width:260px}
+.picker.erase button:first-child{background:#b92316;color:white;border-color:#b92316;padding:8px}
+.picker.erase button:last-child{padding:8px 12px}
+.lab .tag small{display:block;font-size:13px;margin-top:3px}
+#bin.hot{background:#b92316;color:white}
 .lab .tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .lab .tools button{margin:0;flex:1;width:auto;font-size:16px;text-align:center;padding:9px 5px}
 .lab .tools #check{flex:1.65}
@@ -51,7 +56,24 @@
 .picker{position:fixed;z-index:99999;width:228px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:white;box-shadow:0 6px 28px #18335744;border:1px solid #a1b3cc;border-radius:14px}
 .picker button{touch-action:manipulation;min-height:44px;font-size:16px;margin:0;text-align:center;padding:7px 3px;color:#152135;box-shadow:none;border:1px solid #b7c4d7}
 .picker button[style]:before{content:"";display:inline-block;background:var(--swatch);height:20px;width:20px;border-radius:5px;vertical-align:middle;margin-right:8px}
-@media(max-width:600px){#palette{max-height:230px}#palette button[data-part]{min-width:0}#palette [data-part=color] svg{max-width:100%}}
+@media(max-width:600px){
+ /* One contiguous touch area per cell, including the space around thin blocks. */
+ #palette{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0;max-height:none;align-items:stretch;overflow:visible}
+ #palette button[data-part],#palette button[data-part]:hover{display:flex;align-items:center;box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:3px;transform:none;-webkit-touch-callout:none}
+ #palette button[data-part] *{pointer-events:none}
+ #palette .workspace{width:100%;min-width:0}
+ #palette [data-part=color] svg{max-width:100%}
+ .flying{max-width:130px}
+ .dropZones{position:fixed;inset:0;pointer-events:none;z-index:9970}
+ .dropZones span{position:absolute;box-sizing:border-box;outline:2px dashed #145ac5;outline-offset:-2px;border-radius:8px;background:#3479ec12}
+ .dropZones .seam{background:#d7eaffbf;border-radius:5px}
+ .dropZones .chosen{outline:3px solid #067049;outline-offset:-3px;background:#0ccc7726;box-shadow:0 0 0 2px white}
+ .dropZones .chosen.seam{background:#008d57}
+ .dropZones b{position:absolute;white-space:nowrap;border-radius:8px;padding:6px 10px;color:white;background:#153968;font-size:14px;box-shadow:0 2px 6px #14233344}
+ .dropZones b.ready{background:#00663f}
+ .dropZones i{position:absolute;width:14px;height:14px;border:3px solid white;background:#164eb2;box-shadow:0 0 0 1px #123565;border-radius:50%;transform:translate(-50%,-50%)}
+ .dropZones b.ready+i{background:#007448}
+}
 .modes{display:flex;gap:6px;margin:4px 0 12px}.modes button{width:auto;flex:1;text-align:center;margin:0;padding:6px 2px;font-size:16px;background:#fff;border:1px solid #a5b4cc;box-shadow:none;color:#23416c}.modes button[aria-pressed=true]{background:#164cb5;color:white;border-color:#164cb5}
 .route{padding:8px 12px;border:1px solid #dce3ed;border-radius:10px;background:white;color:#19283d;font-size:16px;margin:8px 0}.route span,.finish{display:inline-block;border-radius:6px;padding:1px 9px;color:white}
 .finish{display:block;text-align:center;background:#ce2539}.finish.blue{background:#2054cd}.courseRoad .road{margin:5px 0;background:white;color:#172437}.road.reverse{flex-direction:row-reverse}
@@ -258,7 +280,7 @@ function drawBlocks(program,selected,mini=false,probe=null){
       out+='<g data-node="'+JSON.stringify([...route,index]).replaceAll('"','&quot;')+'">'
      }
      if(typeof b==='string'){y=simple(x,y,b);if(selected)out+='</g>';continue}
-     const orange='#ffae17',w=b.repeat?184:b.ifBlock?(b.test==='50'?361:274):(b.test==='50'?414:326);
+     const orange='#ffae17',w=b.repeat?184:b.ifBlock?(isReflection(b.test)?361:274):(isReflection(b.test)?414:326);
      const start=y;
      const before=out;out='';max=Math.max(max,x+w);let split;
      if(b.repeat)label(x+14,y+30,'ずっと');
@@ -285,6 +307,10 @@ function drawBlocks(program,selected,mini=false,probe=null){
      const id=JSON.stringify(route),active=id===JSON.stringify(selected);
      const caption=route.length===0?'ここにつなぐ':route.at(-1)==='other'?'でなければの中':'わくの中';
      out+='<g data-index="'+list.length+'" tabindex="0" role="button"  aria-label="'+caption+'" data-slot="'+id.replaceAll('"','&quot;')+'">';
+     // An empty lower branch accepts the label and its + button as one target.
+     if(!list.length&&route.at(-1)==='other'&&matchMedia('(max-width:600px)').matches){
+      out+='<rect x="'+(x+3)+'" y="'+(y-39)+'" width="191" height="87" style="fill:transparent;stroke:none"/>'
+     }
      max=Math.max(max,x+198);
      box(x+3,y+7,191,41,9,active?'#195cd1':'#e3edff');
      label(x+14,y+27,'＋ '+caption,active?'white':'#164598',17);
@@ -355,12 +381,16 @@ const modes=['つくる','なおす','応用'];
 const titles=['赤でピタッと止まれ','止めてから合図しよう','カードを１回調べよう','音と光を使い分けよう','走りながら調べよう','２つの「もし」を使おう','配達先で合図しよう','色で線をたどろう','反射光で線をたどろう','線をたどってゴール！'];
 const learn=['前に進む命令はわくの中。停止はわくをぬけたところに置けたね。','停止・ライト・音の順番は、ブロックを上から読めば分かるよ。','「もし」の中は条件が合うときだけ、外はどの色でも実行するよ。','選んだ色なら上の段、それ以外なら下の段を通るよ。','走りながら何度も調べて、マットの上で停止できる組み方だよ。','２つの「もし」は別々に調べるから、両方の命令が出ることもあるよ。','道を進んだあとに色を読むから、配達先で合図を変えられるね。','黒と白で向きを変えて、赤で止める命令を置けたね。','黒10と白90のまん中は50。反射光で向きを決め、赤で止められたね。','外のわくでゴール、内側の「もし」で左右を決められたね。'];
 let current=0;
+const isReflection=t=>['50','70','95'].includes(t);
+const dualStop=(i,m)=>i===6&&m>=3;
 function task(i,m){
+ if(dualStop(i,m))return ['白い道を進もう。赤い線でも青い線でも、同じプログラムで止まれるかな？ 反射光の数字はタップで変えられるよ。','low go stop',[until('70'),'stop'],'白より小さく、赤と青の両方より大きい数を選ぼう。',[]];
  const [text,palette,goal,hint]=challenges[i];
  const [extra,answer,tip]=extras[i], [error,seed,clue]=fixes[i];
  return [m===0?text:m===1?error:extra,palette+(i===9?' sound':''),m===2?answer:goal,[hint,clue,tip][m],m===1?seed:[]]
 }
 function diagram(i,m){
+ if(dualStop(i,m))return '<div class="route">この問題の反射光　白 90・赤 60・青 30<br>色を使わず、赤と青の２コースで試すよ。</div>';
  if(i>=7){
  const ends='<b class="finish">赤い線で停止</b>';
  const black='黒'+(i===8?' 10':''),white='白'+(i===8?' 90':'');
@@ -386,7 +416,7 @@ const drafts=new Map(),cleared=new Set();
 // １周ごとにセンサーを読み直す簡易コース。採点の正解データは使わない。
 function trial(code,i,m,cardColor,reflection,probe=false){
  const trace=i>=7,card=[2,3,5].includes(i);
- const color=card?(m===2?({2:'緑',3:'青',5:'赤'})[i]:i===5?'緑':'赤'):
+ const color=dualStop(i,m)?(cardColor||(m===3?'赤':'青')):card?(m===2?({2:'緑',3:'青',5:'赤'})[i]:i===5?'緑':'赤'):
   m===2?({0:'青',1:'緑',4:'黒',6:'青'})[i]||'赤':'赤';
  // 先頭に停止などがあっても、黒を読んだときの曲がり方でふちを選ぶ。
  function firstTurn(list){
@@ -409,9 +439,9 @@ function trial(code,i,m,cardColor,reflection,probe=false){
   if(i===0&&m===2&&x===194)return '赤';
   return trace&&Math.abs(y)<16?'黒':'白'
  }
- const light=()=>reflection??(read()==='白'?90:read()==='黒'?10:30);
+ const light=()=>reflection??(dualStop(i,m)&&read()==='赤'?60:read()==='白'?90:read()==='黒'?10:30);
  // 反射光の課題では、色だけ変えても明るさで曲がれるかを試す。
- const match=t=>t==='50'?light()<50:(probe&&i===8&&read()!=='赤'?'緑':read())===t;
+ const match=t=>isReflection(t)?light()<Number(t):(probe&&i===8&&read()!=='赤'?'緑':read())===t;
  function frame(label,sound=''){
   frames.push({x,y,drive,lit,label,sound,color:read(),value:light()})
  }
@@ -476,6 +506,12 @@ function beep(kind){
 }
 function playTrial(host,code,i,m,finish,goalCode){
  const {frames,trace,card,color}=trial(code,i,m);
+ if(dualStop(i,m)){
+  const second=trial(code,i,m,color==='赤'?'青':'赤');
+  frames.forEach(f=>f.line=color);
+  second.frames.forEach(f=>f.line=second.color);
+  frames.push(...second.frames)
+ }
  if(card&&goalCode){
   // 別の入力で分岐もテスト。動きの違いが出るカードを優先。
   const others=['白','緑','青','赤','黒'].filter(c=>c!==color);
@@ -491,7 +527,7 @@ function playTrial(host,code,i,m,finish,goalCode){
  <rect width="394" height="136" rx="12" fill="#fff"/>
  ${trace?'<path d="M0 68H394" stroke="#182331" stroke-width="32"/>':''}
  ${card?`<rect class="sample" stroke="#8291a8" x="58" y="14" width="100" height="108" rx="9" fill="${ink[color]}"/>`:
- `<path d="M322 0V136" stroke="${ink[color]}" stroke-width="16"/>${i===0&&m===2?'<path d="M194 0V136" stroke="#e02c42" stroke-width="16"/>':''}`}
+ `<path class="goalLine" d="M322 0V136" stroke="${ink[color]}" stroke-width="16"/>${i===0&&m===2?'<path d="M194 0V136" stroke="#e02c42" stroke-width="16"/>':''}`}
  <g class="bot" stroke="#142333" stroke-width="2">
  <g fill="#283849"><rect x="-53" y="-23" width="34" height="12" rx="4"/><rect x="-53" y="11" width="34" height="12" rx="4"/></g>
  <rect x="-58" y="-15" width="47" height="30" rx="6" fill="#ffcf32"/>
@@ -508,6 +544,7 @@ function playTrial(host,code,i,m,finish,goalCode){
  let timer,index=0;
  function show(f){
   get('.bot').style.transform='translate('+f.x+'px,'+(68+f.y)+'px) rotate('+(f.drive==='left'?-12:f.drive==='right'?12:0)+'deg)';
+  if(f.line)get('.goalLine').setAttribute('stroke',ink[f.line]);
   if(card)get('.sample').setAttribute('fill',ink[f.color]);
   get('.bot circle').setAttribute('fill',ink[f.color]);
   get('.lamp').setAttribute('fill',f.lit?'#00eaba':'#adbac9');
@@ -536,7 +573,7 @@ document.addEventListener('pointerdown',e=>{
 },true);
 function creator(i=0,m=0,session=null){
  const id=i*3+m;
- const [goal,keys,target,hint,seed]=session?practicalTask(i,m):task(i,m);
+ const [goal,keys,target,hint,seed]=task(i,m);
  function draft(code){return {code:JSON.parse(JSON.stringify(code)),history:[],position:code[0]?.repeat?[0,'body']:[]}}
  if(!session){
   current=id;
@@ -545,9 +582,9 @@ function creator(i=0,m=0,session=null){
  const d=session?draft(session.code??seed):drafts.get(id);
  const heading=session?`<nav><button onclick="home()">← ホームへ</button><b>${session.redo?'とき直し':'実技テスト'}</b><small>第 ${session.picks.length+1} / ${session.ids.length} 問</small></nav>
  <article class="lab"><h2>${goal}</h2>${diagram(i,m)}
- <p class="guide" id="attempt">${session.first===null?'ブロックを動かして直そう。最初の1回が得点になるよ。':'この問題は採点ずみ。もう一度動かして確かめよう。'}</p>`:
+ <p class="guide" id="attempt">${session.first===null?'自分でブロックを組もう。最初の1回が得点になるよ。':'この問題は採点ずみ。もう一度動かして確かめよう。'}</p>`:
   '<nav><button onclick="home()">← ホームへ</button><small>ミッション ' +num(i)+' / 10</small><button onclick="intro('+i+')">おさらい</button></nav><article class="lab">'+modeButtons(i,m)+'<h2>'+titles[i]+'</h2><p>'+goal+'</p>'+diagram(i,m)+'<p class="guide">'+(m===1?'色はタップで変更。ブロックは引っぱって移動。棚へ戻すと消せるよ。':'オレンジのわくをつなぎ、水色の六角形をはめよう。色はタップで変更。')+'</p>';
- app.innerHTML=heading+'<div class="bench"><div id="shelf"><b>ブロック</b><div id="palette"></div><div id="insertLine" hidden></div><div id="bin">ここではなすと削除</div></div><div><div class="tag">🔒 設定ずみ　センサー A</div><div id="canvas"></div><div id="where"></div></div></div><div class="tools"><button id="reset">最初から</button><button id="undo">１つ戻す</button><button id="help">ヒント</button><button id="check" class="go">できた！ 調べる</button></div><div role="status" id="message"></div></article>';
+ app.innerHTML=heading+'<div class="bench"><div id="shelf"><b>ブロック</b><div id="palette"></div><div id="insertLine" hidden></div><div id="bin">ここに戻すと消せるよ</div></div><div><div class="tag">🔒 設定ずみ　センサー A<small>置いたブロックはタップでも消せるよ</small></div><div id="canvas"></div><div id="where"></div></div></div><div class="tools"><button id="reset">最初から</button><button id="undo">１つ戻す</button><button id="help">ヒント</button><button id="check" class="go">できた！ 調べる</button></div><div role="status" id="message"></div></article>';
  const get=id=>document.getElementById(id),msg=get('message');
  function at(path){return path.reduce((a,k)=>a[k],d.code)}
  function place(path){return !path.length?'プログラムの一番下':path.at(-1)==='other'?'「でなければ」の中':at(path.slice(0,-1)).ifBlock?'「もし」の中':'くり返しの中'}
@@ -567,6 +604,18 @@ function creator(i=0,m=0,session=null){
   }
   for(const slot of canvas.querySelectorAll('[data-socket]'))slot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseSensor(slot,true)}};
   get('undo').disabled=!d.history.length;
+  // Inserting in the upper branch moves the lower branch below the viewport.
+  // Reveal it before the next drag, never while the finger is moving.
+  if(matchMedia('(max-width:600px)').matches){
+   const view=canvas.getBoundingClientRect();
+   for(const slot of canvas.querySelectorAll('[data-slot][data-index="0"]:not([data-between])')){
+    const path=JSON.parse(slot.dataset.slot);
+    if(path.at(-1)!=='other')continue;
+    const r=slot.getBoundingClientRect();
+    if(r.bottom>view.bottom-20)canvas.scrollTop+=r.bottom-view.bottom+20;
+    break
+   }
+  }
  }
  function notify(t){msg.textContent=t;msg.scrollIntoView({block:'nearest'})}
  const canvas=get('canvas'),palette=get('palette');
@@ -606,8 +655,8 @@ function creator(i=0,m=0,session=null){
    button.onclick=()=>{close();fn()};
    panel.append(button)
   };
-  for(const [name,color] of Object.entries({赤:'#ed263c',青:'#1566de',緑:'#00a961',黒:'#252530'}))add(name,()=>setTest(path,name),color);
-  if(hasLight)add('反射光 ＜ 50',()=>setTest(path,'50'));
+  if(!dualStop(i,m))for(const [name,color] of Object.entries({赤:'#ed263c',青:'#1566de',緑:'#00a961',黒:'#252530'}))add(name,()=>setTest(path,name),color);
+  if(hasLight)for(const n of dualStop(i,m)?['50','70','95']:['50'])add('反射光 ＜ '+n,()=>setTest(path,n));
   if(value)add('はずす',()=>setTest(path,''));
   add('閉じる',()=>{});
   app.querySelector('.lab').append(panel);
@@ -619,10 +668,10 @@ function creator(i=0,m=0,session=null){
   panel.onfocusout=e=>{if(e.relatedTarget&&!panel.contains(e.relatedTarget))close()}
  }
  const hasLight=keys.split(' ').some(k=>/Dark|low/.test(k));
- const shelfKeys=[...new Set(keys.split(' ').map(group))];
+ const shelfKeys=[...new Set(keys.split(' ').filter(k=>!session||i<7||!['sound','light'].includes(k)).map(group))];
  if(shelfKeys.some(k=>['one','choice','loop'].includes(k))){
   const atIndex=shelfKeys.findLastIndex(k=>['one','choice','loop','always'].includes(k))+1;
-  shelfKeys.splice(atIndex,0,'color',...(hasLight?['reflection']:[]))
+  shelfKeys.splice(atIndex,0,...(dualStop(i,m)?[]:['color']),...(hasLight?['reflection']:[]))
  }
  function tap(k,keyboard=false){
   if(!isSensor(k))return drop(k,null,d.position,at(d.position).length);
@@ -632,7 +681,7 @@ function creator(i=0,m=0,session=null){
   else setTest(JSON.parse(first.dataset.socket),'50')
  }
 
- function drop(key,source,route,index,remove=false){
+ function drop(key,source,route,index,remove=false,previewOnly=false){
   const copy=clone(d.code),read=p=>p.reduce((a,k)=>a[k],copy);
   const dest=read(route),item=source?read(source.slice(0,-1))[source.at(-1)]:fromKey(key);
   if(source){
@@ -641,22 +690,33 @@ function creator(i=0,m=0,session=null){
    if(parent===dest&&n<index)index--
   }
   if(!remove)dest.splice(index,0,item);
-  let total=0,position=[];
+  let total=0,position=[],inserted;
   function valid(nodes,path){
    return nodes.every((node,j)=>{
     if(++total>12||path.length>4)return false;
+    if(nodes===dest&&j===index)inserted=[...path,j];
     if(typeof node==='string')return true;
     if(node.repeat&&j!==nodes.length-1)return false;
     if(node===item)position=[...path,j,'body'];
     return valid(node.body,[...path,j,'body'])&&(!node.other||valid(node.other,[...path,j,'other']))
    })
   }
+  if(previewOnly)return valid(copy,[])&&JSON.stringify(copy)!==JSON.stringify(d.code);
   if(!valid(copy,[]))return notify('「ずっと」は最後に置こう。わくは２重まで、ブロックは12個までだよ。');
   if(JSON.stringify(copy)===JSON.stringify(d.code))return;
   d.history.push(JSON.stringify([d.code,d.position]));
   if(d.history.length>60)d.history.shift();
   d.code=copy;d.position=!source&&typeof item==='string'?route:position;
-  refresh()
+  refresh();
+  // The bottom shortcut can insert below the visible part of a tall program.
+  if(!remove&&inserted&&matchMedia('(max-width:600px)').matches){
+   const node=canvas.querySelector(`[data-node='${JSON.stringify(inserted)}']`);
+   if(node){
+    const r=node.getBoundingClientRect(),view=canvas.getBoundingClientRect();
+    if(r.top<view.top)canvas.scrollTop+=r.top-view.top-6;
+    else if(r.bottom>view.bottom)canvas.scrollTop+=Math.min(r.top-view.top-6,r.bottom-view.bottom+6)
+   }
+  }
  }
  for(const k of shelfKeys){
   const btn=document.createElement('button');
@@ -664,6 +724,18 @@ function creator(i=0,m=0,session=null){
   btn.innerHTML=preview(k);
   btn.onclick=e=>{if(!e.detail)tap(k,true)};
   palette.append(btn)
+ }
+ function eraseMenu(src,x,y){
+  const node=at(src),panel=document.createElement('div');
+  panel.className='picker erase';
+  const label=node.body?.length||node.other?.length?'中もまとめて消す':'消す';
+  panel.innerHTML='<button>'+label+'</button><button>やめる</button>';
+  panel.firstChild.onclick=()=>{panel.remove();drop(null,src,[],0,true)};
+  panel.lastChild.onclick=()=>panel.remove();
+  panel.onkeydown=e=>{if(e.key==='Escape')panel.remove()};
+  app.querySelector('.lab').append(panel);
+  panel.style.left=Math.max(5,Math.min(innerWidth-panel.offsetWidth-5,x-panel.offsetWidth/2))+'px';
+  panel.style.top=(y+panel.offsetHeight+32<innerHeight?y+24:y-panel.offsetHeight-24)+'px';
  }
  function start(e){
   if(e.target.closest('[data-slot]'))return;
@@ -678,53 +750,135 @@ function creator(i=0,m=0,session=null){
   if(!el||!e.isPrimary||e.button!==0)return;
   e.preventDefault();
   const key=el.dataset.part,old=el.dataset.socket?JSON.parse(el.dataset.socket):null;
-  const tapSlop=e.pointerType==='touch'&&(old||isSensor(key))?14:5;
+  const phone=matchMedia('(max-width:600px)').matches;
+  const tapSlop=phone&&key?5:e.pointerType==='touch'?(key&&!isSensor(key)?5:14):5;
   const probe=old?at(old).test:isSensor(key)?sensorValue(key):null;
   const src=key||old?null:JSON.parse(el.dataset.node);
   const startX=e.clientX,startY=e.clientY,pid=e.pointerId;
   let ghost,hit,trash=false,frame,x=startX,y=startY;
   const lab=app.querySelector('.lab'),bin=get('bin');
   lab.setPointerCapture(pid);
+  // Phones use the displayed rectangles themselves. Never choose a distant
+  // slot, a clipped part of the SVG, or an invisible insertion point.
+  let overlay,targets,badge,point,green,edgeSince=0;
+  function prepareTargets(){
+   overlay=document.createElement('div');
+   overlay.className='dropZones';
+   overlay.setAttribute('aria-hidden','true');
+   targets=[];
+   const slots=[...canvas.querySelectorAll(probe?'[data-socket]':'[data-slot]')];
+   const dock=get('where');
+   if(!probe&&dock.classList.contains('dock'))slots.push(dock);
+   for(const slot of slots){
+    const path=JSON.parse(probe?slot.dataset.socket:slot.dataset.slot);
+    const between=slot.hasAttribute('data-between');
+    if(probe){
+     if(slot===el)continue
+    }else if(src&&src.every((v,i)=>path[i]===v)||!drop(key,src,path,Number(slot.dataset.index),false,true))continue;
+    const box=document.createElement('span');
+    if(between)box.className='seam';
+    overlay.append(box);
+    const name=probe?(at(path).ifBlock?'「もし」の条件':'くり返しの条件'):place(path);
+    targets.push({slot,box,between,name:between?name+'・'+(Number(slot.dataset.index)+1)+'番目':name})
+   }
+   badge=document.createElement('b');point=document.createElement('i');
+   overlay.append(badge,point);document.body.append(overlay)
+  }
+  function phoneTarget(rect){
+   let chosen,held;
+   for(const target of targets){
+    const {slot,box,between}=target,dock=slot===get('where');
+    const r=slot.getBoundingClientRect(),pad=dock?0:between?3:7;
+    const left=Math.max(rect.left,r.left-pad),right=Math.min(rect.right,r.right+pad);
+    const top=Math.max(0,dock?r.top:rect.top,r.top-pad);
+    const bottom=Math.min(innerHeight,dock?r.bottom:rect.bottom,r.bottom+pad);
+    box.hidden=trash||bottom-top<8||right-left<10||(!dock&&(r.bottom<=rect.top||r.top>=rect.bottom));
+    box.classList.remove('chosen');
+    if(box.hidden)continue;
+    box.style.cssText='left:'+left+'px;top:'+top+'px;width:'+(right-left)+'px;height:'+(bottom-top)+'px';
+    if(x>=left&&x<=right&&y>=top&&y<=bottom&&(!chosen||chosen.between))chosen=target;
+    // Keep the same green mark during a small wobble. A new target always wins.
+    if(target===green&&x>=left-10&&x<=right+10&&y>=top-10&&y<=bottom+10)held=target
+   }
+   green=chosen??held;
+   green?.box.classList.add('chosen');
+   point.style.left=x+'px';point.style.top=y+'px';
+   badge.classList.toggle('ready',!!green);
+   badge.textContent=trash?bin.textContent:green?green.name+'に入れる':'青い点線に合わせよう';
+   badge.style.left=Math.max(4,Math.min(innerWidth-badge.offsetWidth-4,x-badge.offsetWidth/2))+'px';
+   badge.style.top=(rect.top>48?rect.top-44:Math.min(innerHeight-44,rect.bottom+44))+'px';
+   return green?.slot
+  }
   function find(){
    const rect=canvas.getBoundingClientRect(),br=bin.getBoundingClientRect();
-   trash=!!(src||old)&&x>=br.left&&x<=br.right&&y>=br.top&&y<=br.bottom;
+   // Require entry into the shelf, then tolerate a small wobble along its edge.
+   const margin=trash?14:0;
+   trash=!!(src||old)&&x>=br.left-margin&&x<=br.right+margin&&y>=br.top-margin&&y<=br.bottom+margin;
+   const block=src&&at(src);
+   const prompt=trash?(old?'離すとセンサーが外れるよ':block.body?.length||block.other?.length?'離すと中もまとめて消えるよ':'離すと消えるよ'):'ここに戻すと消せるよ';
+   if(bin.textContent!==prompt)bin.textContent=prompt;
    bin.classList.toggle('hot',trash);
+
    hit?.classList.remove('snap');hit=null;
-   let min=Infinity;
-   if(!trash&&x>=rect.left-12&&x<=rect.right+12&&y>=rect.top-10&&y<=rect.bottom+12){
-    if(probe){
-     for(const slot of canvas.querySelectorAll('[data-socket]')){
-      const r=slot.getBoundingClientRect(),dist=Math.abs(y-(r.top+r.bottom)/2)+Math.max(0,r.left-x,x-r.right);
-      if(dist<46&&dist<min&&r.bottom>rect.top&&r.top<rect.bottom){min=dist;hit=slot}
+   if(phone)hit=phoneTarget(rect);
+   else{
+    let min=Infinity;
+    if(!trash&&x>=rect.left-30&&x<=rect.right+30&&y>=rect.top-20&&y<=rect.bottom+24){
+     if(probe){
+      for(const slot of canvas.querySelectorAll('[data-socket]')){
+       const r=slot.getBoundingClientRect();
+       const dx=Math.max(0,r.left-x,x-r.right),dy=Math.abs(y-(r.top+r.bottom)/2);
+       const dist=dy+dx;
+       if(dist<65&&dist<min&&r.bottom>rect.top&&r.top<rect.bottom){min=dist;hit=slot}
+      }
+     }else for(const slot of canvas.querySelectorAll('[data-slot]')){
+      const path=JSON.parse(slot.dataset.slot);
+      if(src&&src.every((v,i)=>path[i]===v))continue;
+      const r=slot.getBoundingClientRect(),cy=r.top+r.height/2;
+      if(r.bottom<rect.top||r.top>rect.bottom)continue;
+      const between=slot.hasAttribute('data-between');
+      const distance=Math.abs(cy-y)+Math.max(0,r.left-x,x-r.right)*.10;
+      if(distance<min&&distance<(between?28:96)){hit=slot;min=distance}
      }
-    }else for(const slot of canvas.querySelectorAll('[data-slot]')){
-     const path=JSON.parse(slot.dataset.slot);
-     if(src&&src.every((v,i)=>path[i]===v))continue;
-     const r=slot.getBoundingClientRect(),cy=r.top+r.height/2;
-     if(cy<rect.top||cy>rect.bottom)continue;
-     const score=Math.abs(cy-y)+Math.max(0,r.left-x,x-r.right)*.18;
-     if(score<min&&score<(slot.hasAttribute('data-between')?25:76)){hit=slot;min=score}
     }
+    const last=get('where'),end=last.getBoundingClientRect();
+    if(!trash&&!probe&&last.classList.contains('dock')&&x>=end.left&&x<=end.right&&y>=end.top-4&&y<=end.bottom+5)hit=last;
+    // Use the same insertion rules for highlighting and committing a move.
+    if(hit&&!probe&&!drop(key,src,JSON.parse(hit.dataset.slot),Number(hit.dataset.index),false,true))hit=null;
    }
-   const last=get('where'),end=last.getBoundingClientRect();
-   if(!trash&&!probe&&last.classList.contains('dock')&&x>=end.left&&x<=end.right&&y>=end.top-4&&y<=end.bottom+5)hit=last;
    hit?.classList.add('snap');
+   if(phone){
+    ghost.style.transform='translate('+Math.round(x-ghost.offsetWidth/2)+'px,'+Math.round(y-ghost.offsetHeight/2)+'px)';
+    ghost.style.opacity=hit||trash?'0':'.38';return
+   }
    const line=get('insertLine');
    line.hidden=!hit?.hasAttribute('data-between');
    if(!line.hidden){
     const box=hit.getBoundingClientRect();
     line.style.cssText='left:'+box.left+'px;top:'+box.top+'px;width:'+box.width+'px'
    }
-   ghost.style.transform='translate('+Math.round(x-ghost.offsetWidth*.36)+'px,'+Math.round(y-ghost.offsetHeight-10)+'px) rotate('+(hit?0:-3)+'deg)';
+   const snap=hit?.getBoundingClientRect();
+   const center=snap?snap.top+snap.height/2:y;
+   ghost.style.transform='translate('+Math.round(x-ghost.offsetWidth*.45)+'px,'+Math.round(center-ghost.offsetHeight/2)+'px) rotate('+(hit?0:-3)+'deg)';
    if(probe){
     const r=hit?.getBoundingClientRect();
     ghost.style.transform='translate('+Math.round((r?r.left+r.width/2:x)-ghost.offsetWidth/2)+'px,'+Math.round((r?r.top+r.height/2:y)-ghost.offsetHeight/2)+'px)';
    }
-   ghost.style.opacity=hit?'.76':'1';
+   ghost.style.opacity=trash?'.15':hit?'.48':'.85';
   }
   function scroll(){
    const r=canvas.getBoundingClientRect();
-   if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){
+   // Crossing the bottom edge from the shelf must not scroll the target away.
+   if(phone){
+    const nearEdge=x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom&&(y<38||y<r.top+24||y>r.bottom-24);
+    if(hit||!nearEdge)edgeSince=0;
+    else if(!edgeSince)edgeSince=performance.now();
+    if(!edgeSince||performance.now()-edgeSince<300){frame=requestAnimationFrame(scroll);return}
+   }
+   // On short screens, reveal the workspace above the shelf without releasing.
+   if(phone&&x>=r.left&&x<=r.right&&y<38&&r.top<0&&window.scrollY>0){
+    window.scrollBy(0,Math.max(-9,r.top));find()
+   }else if((!hit||y<r.top+8||y>r.bottom-8)&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){
     const old=canvas.scrollTop;canvas.scrollTop+=y<r.top+35?-7:y>r.bottom-35?7:0;
     if(old!==canvas.scrollTop)find()
    }
@@ -744,14 +898,26 @@ function creator(i=0,m=0,session=null){
      const last=get('where');last.classList.add('dock');last.dataset.slot='[]';last.dataset.index=d.code.length;
      last.textContent='＋ わくの外・一番下につなぐ'
     }
+    if(phone)prepareTargets();
     frame=requestAnimationFrame(scroll)
    }
    find()
   }
+  // Capture on window also receives the release if the browser loses
+  // pointer capture. A final touchend can substitute for a missing pointerup.
+  const events={pointermove:move,pointerup:finish,pointercancel:finish,blur:finish};
+  if(e.pointerType==='touch')events.touchend=touchEnd;
+  function touchEnd(ev){
+   if(ev.touches.length||!ghost||!hit||!el.contains(ev.target))return;
+   finish({type:'pointerup',pointerId:pid})
+  }
   function finish(ev){
-   if(ev.pointerId!==pid)return;
-   lab.removeEventListener('pointermove',move);lab.removeEventListener('pointerup',finish);lab.removeEventListener('lostpointercapture',finish);lab.removeEventListener('pointercancel',finish);
-   if(ghost&&ev.type==='pointerup')move(ev);
+   if(ev.type==='blur'?ev.target!==window:ev.pointerId!==pid)return;
+   for(const [type,fn] of Object.entries(events))window.removeEventListener(type,fn,true);
+   // While green, commit the displayed target. Release coordinates must
+   // never change it, even when the pointerup is over a different slot.
+   if(ev.type==='pointerup'&&!hit&&!trash&&(ghost||phone&&key))move(ev);
+   overlay?.remove();
    get('insertLine').hidden=true;cancelAnimationFrame(frame);ghost?.remove();el.classList.remove('carried');lab.classList.remove('dragging');
    bin.classList.remove('visible','hot');hit?.classList.remove('snap');
    get('where').classList.remove('dock');
@@ -760,6 +926,7 @@ function creator(i=0,m=0,session=null){
    if(!ghost){
     if(old&&Math.hypot(x-startX,y-startY)<tapSlop)chooseSensor(el);
     else if(key)tap(key);
+    else if(src)eraseMenu(src,startX,startY);
     return
    }
    if(old&&!probe)return;
@@ -767,13 +934,15 @@ function creator(i=0,m=0,session=null){
     if(trash)setTest(old,'');
     else if(old&&hit===el&&e.pointerType==='touch')chooseSensor(el);
     else if(hit)setTest(JSON.parse(hit.dataset.socket),probe,old);
+    else if(phone)get('where').textContent='水色の六角形は点線の穴に合わせよう。';
     else notify('水色の六角形は、オレンジの「センサー」の穴にはめよう。');
     return
    }
    if(trash)drop(key,src,[],0,true);
    else if(hit)drop(key,src,JSON.parse(hit.dataset.slot),Number(hit.dataset.index));
+   else get('where').textContent=phone?'点線が緑になったら離そう。':'緑に光るところで離そう。わくは２重まで、「ずっと」は最後だよ。';
   }
-  lab.addEventListener('pointermove',move);lab.addEventListener('pointerup',finish);lab.addEventListener('pointercancel',finish);lab.addEventListener('lostpointercapture',finish)
+  for(const [type,fn] of Object.entries(events))window.addEventListener(type,fn,true)
  }
  canvas.onpointerdown=palette.onpointerdown=start;
  get('undo').onclick=()=>{if(d.history.length){[d.code,d.position]=JSON.parse(d.history.pop());refresh()}};
@@ -823,7 +992,8 @@ function grade(code,target,i,m){
   for(const color of ['赤','青','緑','黒','白']){
    for(const value of i===5?[30,50,70]:[undefined])cases.push([color,value])
   }
- }else if(i===6)cases.push(['赤'],['青'],['緑'],['黒']);
+ }else if(dualStop(i,m))cases.push(['赤'],['青']);
+ else if(i===6)cases.push(['赤'],['青'],['緑'],['黒']);
  else if(i===4||i===8){
   cases.push([undefined,undefined,true]);
   if(i===4)for(const floor of ['赤','青','緑','黒']){
@@ -839,6 +1009,7 @@ function grade(code,target,i,m){
  for(const args of cases){
   const actual=trial(code,i,m,...args),expected=trial(target,i,m,...args);
   if(behavior(actual)!==behavior(expected)){
+   if(dualStop(i,m))return '白の90では進み、赤の60と青の30では止まる数字を選ぼう。前進はわくの中、停止は外だよ。';
    if(args[2])return i===4?'止まったあとも、ずっと色を調べ続けよう。':'反射光が50より小さいかで左右を選ぼう。';
    if(i===4&&args.length)return args[0]+'の床でも、ゴールの色までは前に進もう。';
    if(args.length){
@@ -883,7 +1054,7 @@ function diagnose(actual,goal,area='設定の下'){
 
 function describe(list){
  const names={go:'前進開始',stop:'移動をやめる',gap:'空欄',sound:'音',light:'光',left:'左へ進む',right:'右へ進む'};
- return list.map(b=>typeof b==='string'?names[b]:(b.repeat?'ずっと':(b.ifBlock?'もし':'')+(b.test==='50'?'反射光が50より小さい':b.test)+(b.ifBlock?'なら':'まで繰り返す'))+'【'+describe(b.body)+(b.other?'、でなければ'+describe(b.other):'')+'】').join('、')
+ return list.map(b=>typeof b==='string'?names[b]:(b.repeat?'ずっと':(b.ifBlock?'もし':'')+(isReflection(b.test)?'反射光が'+b.test+'より小さい':b.test)+(b.ifBlock?'なら':'まで繰り返す'))+'【'+describe(b.body)+(b.other?'、でなければ'+describe(b.other):'')+'】').join('、')
 }
 const tasks={
  1:['赤で止めてから音を鳴らそう', ['赤まで前進をくり返す','移動をやめる','音を鳴らす'],[...halt,'sound'],['白い床から赤まで進むには？','音を出す前に車輪を止めよう。','止めたあとに合図しよう。']],
@@ -1065,7 +1236,7 @@ let stored=false,unreadable=false,lastSave;
 function validDraft(list,depth=0){
  return Array.isArray(list)&&list.length<=12&&list.every(b=>depth<=2&&(
   typeof b==='string'?['go','left','right','stop','sound','light'].includes(b):
-  b&&typeof b==='object'&&(b.repeat===true||['','赤','緑','黒','青','白','50'].includes(b.test))&&
+  b&&typeof b==='object'&&(b.repeat===true||['','赤','緑','黒','青','白','50','70','95'].includes(b.test))&&
   validDraft(b.body,depth+1)&&(b.other===undefined||validDraft(b.other,depth+1))))
 }
 function restore(){
@@ -1141,54 +1312,16 @@ function wireRecord(){
  }
 }
 // 実技は通常の課題とは別の下書きで開始。最初に動かした結果だけ採点する。
-function practicalTask(i,m){
- const [,palette,target,hint,fix]=task(i,m);
- const goal=task(i,m===1?0:m)[0];
- const basic=[
-  [until('赤')],
-  [...halt],
-  [branch('赤',['light'])],
-  [branch('青',['sound'],['light'])],
-  [forever(branch('赤',['stop'],[]))],
-  [branch('50',['sound']),branch('緑',[])],
-  [until('50'),'stop',branch('赤',['light'],['sound'])],
-  [until('赤',[edge])],
-  traceToRed(branch('50',['left'],['left'])),
-  traceToRed(branch('黒',['left'],['left']))
- ];
- const advanced=[
-  [until('赤'),'stop'],
-  [until('緑'),'stop','sound','light'],
-  [branch('緑',['sound']),'light'],
-  [branch('青',['sound'],['light'])],
-  [forever(branch('赤',['stop'],['go']))],
-  [branch('50',['sound']),branch('赤',['light'])],
-  [until('50'),'stop',branch('赤',['light'],['sound'])],
-  [...final],
-  [until('赤',[dark]),'sound','stop'],
-  [until('赤',[edge,'stop']),'sound']
- ];
- const seed=m===0?basic[i]:m===2?advanced[i]:i===8?traceToRed(branch('緑',['right'],['left'])):fix;
- return [goal,palette,target,hint,seed]
-}
-const examKey=storageKey+'.practical2',examSize=10,passScore=8;
+// 停止、カード、走行中の分岐、反射光で２コース、ライントレース。
+const examPools=[[0,3],[6,8,9,11],[12,14],[18,20],[21,24]];
+const examMode=id=>id===18?3:id===20?4:id%3;
+const examKey=storageKey+'.practical4',examSize=examPools.length,passScore=4;
 let best=-1,previous=[],exam=null,examSaved=true;
-function shuffled(items){
- const a=items.slice();
- for(let i=a.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]
- }
- return a
-}
 function drawExam(){
- // 各ステージから前回と違う1問を選び、最初はライントレースにする。
- const ids=shuffled(Array.from({length:examSize},(_,i)=>{
-  const pool=[0,1,2].map(j=>3*i+j).filter(id=>!previous.includes(id));
-  return shuffled(pool)[0]
- }));
- const k=ids.findIndex(id=>id>=21);
- [ids[0],ids[k]]=[ids[k],ids[0]];
- return ids
+ return examPools.map(pool=>{
+  const choices=pool.filter(id=>!previous.includes(id));
+  return choices[Math.floor(Math.random()*choices.length)]
+ })
 }
 function saveExam(){
  try{
@@ -1197,7 +1330,11 @@ function saveExam(){
  }catch{examSaved=false}
 }
 function loadExam(){
- const valid=ids=>Array.isArray(ids)&&ids.length<=examSize&&new Set(ids.map(id=>Math.floor(id/3))).size===ids.length&&ids.every(id=>Number.isInteger(id)&&id>=0&&id<30);
+ const valid=ids=>{
+  if(!Array.isArray(ids))return false;
+  const groups=ids.map(id=>examPools.findIndex(pool=>pool.includes(id)));
+  return groups.every((g,k)=>g>=0&&(!k||g>groups[k-1]))
+ };
  try{
   const s=JSON.parse(localStorage.getItem(examKey));
   if(!s)return;
@@ -1212,8 +1349,8 @@ function examLobby(){
  if(exam)return examPage();
  app.innerHTML=`<nav><button onclick="home()">← ホームへ</button>ゴール</nav>
  <article class="exam"><div class="examTitle">${CASTLE}<h2>お城の実技テスト</h2></div>
- <p>ブロックを直して「できた！ 動かす」を押そう。ロボットが動いたら、すぐに正解がわかるよ。</p>
- <p>各ステージから1問ずつ、全${examSize}問。最初の1回で${passScore}問できたら合格！ うまくいかなかったら、その場で何度でも直せるよ。</p>
+ <p>自分でブロックを組んで「できた！ 動かす」を押そう。ロボットが動いたら、すぐに正解がわかるよ。</p>
+ <p>赤で止まる問題から、最後のライントレースまで全${examSize}問。最初の1回で${passScore}問できたら合格！ うまくいかなかったら、その場で何度でも直せるよ。</p>
  <small>${examSaved?'続きと最高点はこのブラウザに保存。8文字のコードはマップ用だよ。':'この画面を閉じると記録が消えるよ。'}</small>
  ${best>=0?'<p>'+bestText()+'</p>':''}
  <button id="startExam" class="go">ブロックに挑戦 →</button></article>`;
@@ -1221,7 +1358,7 @@ function examLobby(){
  scrollTo(0,0)
 }
 function startExam(mistakes){
- const ids=mistakes?shuffled(mistakes):drawExam();
+ const ids=mistakes??drawExam();
  if(!mistakes)previous=ids;
  exam={ids,picks:[],redo:!!mistakes,code:null,first:null};
  saveExam();examPage()
@@ -1229,7 +1366,7 @@ function startExam(mistakes){
 function examPage(){
  const id=exam.ids[exam.picks.length];
  if(id===undefined)return examResult();
- creator(Math.floor(id/3),id%3,exam)
+ creator(Math.floor(id/3),examMode(id),exam)
 }
 function practicalFeedback(session,msg,problem,target){
  if(session!==exam)return;
@@ -1261,7 +1398,7 @@ function examResult(){
  const weak=[...new Set(missed.map(id=>Math.floor(id/3)))].sort((a,b)=>a-b);
  app.innerHTML=`<article class="exam"><div class="examTitle">${CASTLE}<h2>${redo?(missed.length?'もう一度、挑戦しよう':'とき直し成功！'):score>=passScore?'合格！':'あと'+(passScore-score)+'問で合格！'}</h2></div>
  <h1>初回で成功　${score} / ${ids.length} 問</h1><p>${redo?'練習は最高記録に含めないよ':bestText()}</p>
- ${weak.length?'<b>もう一度やってみよう</b><p>'+weak.map(i=>num(i)+' '+shortNames[i]).join(' ・ ')+'</p><button class="go" id="redoExam">初回でできなかった '+missed.length+' 問をとく →</button>':'全問正解！'}
+ ${weak.length?'<b>もう一度やってみよう</b><p>'+weak.map(i=>i===6?'反射光で止まろう':num(i)+' '+shortNames[i]).join(' ・ ')+'</p><button class="go" id="redoExam">初回でできなかった '+missed.length+' 問をとく →</button>':'全問正解！'}
  <button onclick="startExam()">新しい${examSize}問に挑戦</button><button onclick="home()">ホームへ</button></article>`;
  if(missed.length)document.getElementById('redoExam').onclick=()=>startExam(missed);
  exam=null;saveExam();scrollTo(0,0)
