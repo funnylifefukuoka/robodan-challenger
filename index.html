@@ -583,7 +583,7 @@ function creator(i=0,m=0,session=null){
  const heading=session?`<nav><button onclick="home()">← ホームへ</button><b>${session.redo?'とき直し':'実技テスト'}</b><small>第 ${session.picks.length+1} / ${session.ids.length} 問</small></nav>
  <article class="lab"><h2>${goal}</h2>${diagram(i,m)}
  <p class="guide" id="attempt">${session.first===null?'自分でブロックを組もう。最初の1回が得点になるよ。':'この問題は採点ずみ。もう一度動かして確かめよう。'}</p>`:
-  '<nav><button onclick="home()">← ホームへ</button><small>ミッション ' +num(i)+' / 10</small><button onclick="intro('+i+')">おさらい</button></nav><article class="lab">'+modeButtons(i,m)+'<h2>'+titles[i]+'</h2><p>'+goal+'</p>'+diagram(i,m)+'<p class="guide">'+(m===1?'色はタップで変更。ブロックは引っぱって移動。棚へ戻すと消せるよ。':'オレンジのわくをつなぎ、水色の六角形をはめよう。色はタップで変更。')+'</p>';
+  '<nav><button onclick="home()">← ホームへ</button><small>ミッション ' +num(i)+' / 10</small><button onclick="intro('+i+')">おさらい</button></nav><article class="lab">'+modeButtons(i,m)+'<h2>'+titles[i]+'</h2><p>'+goal+'</p>'+diagram(i,m)+'<p class="guide">'+(i===0&&m===1?'水色の六角形の中の色をタップしよう。':m===1?'色はタップで変更。ブロックは引っぱって移動。棚へ戻すと消せるよ。':'オレンジのわくをつなぎ、水色の六角形をはめよう。色はタップで変更。')+'</p>';
  app.innerHTML=heading+'<div class="bench"><div id="shelf"><b>ブロック</b><div id="palette"></div><div id="insertLine" hidden></div><div id="bin">ここに戻すと消せるよ</div></div><div><div class="tag">🔒 設定ずみ　センサー A<small>置いたブロックはタップでも消せるよ</small></div><div id="canvas"></div><div id="where"></div></div></div><div class="tools"><button id="reset">最初から</button><button id="undo">１つ戻す</button><button id="help">ヒント</button><button id="check" class="go">できた！ 調べる</button></div><div role="status" id="message"></div></article>';
  const get=id=>document.getElementById(id),msg=get('message');
  function at(path){return path.reduce((a,k)=>a[k],d.code)}
@@ -603,6 +603,10 @@ function creator(i=0,m=0,session=null){
    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}
   }
   for(const slot of canvas.querySelectorAll('[data-socket]'))slot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseSensor(slot,true)}};
+  if(i===0&&m===1&&!session){
+   const color=d.code.find(b=>b.body)?.test;
+   app.querySelector('.tag small').textContent=color==='赤'?'赤を選んだね。下の「できた！ 調べる」を押そう。':color?'今は'+color+'。止まりたい線と同じ色に変えよう。':'六角形に色を入れよう。'
+  }
   get('undo').disabled=!d.history.length;
   // Inserting in the upper branch moves the lower branch below the viewport.
   // Reveal it before the next drag, never while the finger is moving.
@@ -647,12 +651,17 @@ function creator(i=0,m=0,session=null){
   const path=JSON.parse(slot.dataset.socket),value=at(path).test;
   const panel=document.createElement('div');
   panel.className='picker';
+  // A tap that opens the menu can also dispatch a click at the same coordinates.
+  // Accept pointer clicks only after a fresh press inside this menu.
+  let pressed;
+  panel.onpointerdown=e=>{pressed=e.target.closest('button')};
+  panel.onpointercancel=()=>{pressed=null};
   const close=()=>panel.remove();
   const add=(name,fn,color)=>{
    const button=document.createElement('button');
    button.textContent=name;
    if(color)button.style.setProperty('--swatch',color);
-   button.onclick=()=>{close();fn()};
+   button.onclick=e=>{if(e.detail&&pressed!==button)return;close();fn()};
    panel.append(button)
   };
   if(!dualStop(i,m))for(const [name,color] of Object.entries({赤:'#ed263c',青:'#1566de',緑:'#00a961',黒:'#252530'}))add(name,()=>setTest(path,name),color);
@@ -662,7 +671,11 @@ function creator(i=0,m=0,session=null){
   app.querySelector('.lab').append(panel);
   const r=slot.getBoundingClientRect();
   panel.style.left=Math.max(5,Math.min(innerWidth-panel.offsetWidth-5,r.left))+'px';
-  panel.style.top=Math.max(5,Math.min(innerHeight-panel.offsetHeight-5,r.bottom+4))+'px';
+  const below=innerHeight-r.bottom,above=r.top;
+  const down=below>=panel.offsetHeight+13||below>=above;
+  const room=(down?below:above)-13;
+  if(room>=60){panel.style.maxHeight=room+'px';panel.style.overflowY='auto'}
+  panel.style.top=Math.max(5,Math.min(innerHeight-panel.offsetHeight-5,down?r.bottom+8:r.top-panel.offsetHeight-8))+'px';
   if(keyboard)panel.querySelector('button').focus({preventScroll:true});
   panel.onkeydown=e=>{if(e.key==='Escape')close()};
   panel.onfocusout=e=>{if(e.relatedTarget&&!panel.contains(e.relatedTarget))close()}
@@ -972,6 +985,7 @@ function creator(i=0,m=0,session=null){
    const result=document.createElement('div');
    msg.append(result);result.textContent=problem||(diagnose(d.code,target)?'完成！ お題どおりに動いたよ！':'完成！ '+learn[i]);
    if(problem)return result.scrollIntoView({block:'nearest'});
+   if(i===0&&m===1&&!diagnose(d.code,target))result.textContent='完成！ 赤を見つけるとくり返しをぬけて、次の命令で止まるよ。';
    cleared.add(id);persist();
    const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=document.createElement('button');next.textContent=cleared.size===30?'全30題クリア！ ホームへ':m<2?'次へ進む →':'マップへ →';next.onclick=()=>cleared.size===30||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);msg.append(next);next.scrollIntoView({block:'nearest'})
   })
