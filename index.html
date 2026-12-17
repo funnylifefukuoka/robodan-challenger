@@ -244,6 +244,21 @@ ruby rt{font-size:max(11px,.6em);font-weight:500;letter-spacing:.025em}
 @media(max-width:680px){
  .lab:has(#attempt) .tools{grid-template-columns:1.45fr 1fr 2.45fr}
 }
+@media(max-width:600px){
+ /* Phones: shelf and buttons stay at the bottom; the page itself scrolls. */
+ #shelf{position:fixed;left:0;right:0;bottom:0;z-index:9000;margin:0;background:#fffbea;border:none;border-top:2px solid #252218;box-shadow:0 -4px 14px #1c1a1433;padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;max-height:44vh;max-height:44dvh}
+ body:has(#shelf){padding-bottom:var(--dock,46vh)}
+ html:has(#shelf){scroll-padding-bottom:var(--dock,46vh)}
+ #shelf>b{display:block;font-size:13px;color:#374760;margin:0 2px 4px;text-align:center}
+ .simpleFix #shelf>b,.firstStep #shelf>b{display:none}
+ .lab #shelf .tools{position:static;margin:0 0 6px;padding:0;border-bottom:none;background:none;flex:none}
+ #palette{overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:0;grid-auto-rows:max-content;align-content:start;background:white;border:1px solid #ccd4df;border-radius:12px}
+ .simpleFix #shelf,.firstStep #shelf{display:flex}.simpleFix #palette,.firstStep #palette{display:none}
+ #canvas{max-height:none;min-height:150px;overflow:visible}
+ #canvas svg,#canvas [data-node],#canvas [data-node] *,#canvas [data-socket],#palette button[data-part],#palette button[data-part]:hover{touch-action:pan-y}
+ .held{outline:3px solid #0b8250;outline-offset:2px;border-radius:10px}
+ #canvas .held{outline:none;filter:drop-shadow(0 0 5px #0b8250)}
+}
 </style>
 <main><header>⚑　CHALLENGER <small>10ミッション ・ 全30題 ・ おさらい 43問</small></header><div id="app"></div><footer>ログイン不要。8文字のきろくコードでマップの星と旗を引き継げます。</footer></main>
 <script>
@@ -697,6 +712,18 @@ function creator(i=0,m=0,session=null){
  const get=id=>document.getElementById(id),msg=get('message');
  const bench=app.querySelector('.bench');
  bench.before(app.querySelector('.tools'));
+ {
+  // Phones keep the buttons inside the shelf fixed at the bottom. Follow
+  // rotation across the 600px line.
+  const shelf=get('shelf'),tools=app.querySelector('.tools'),heading=shelf.querySelector('b'),phoneMQ=matchMedia('(max-width:600px)');
+  const placeTools=()=>{
+   if(phoneMQ.matches){shelf.prepend(tools);heading.textContent='ブロックは ながおしで 持てるよ（タップでも つなげる）'}
+   else{bench.before(tools);heading.textContent='ブロック';document.documentElement.style.removeProperty('--dock')}
+  };
+  const rotate=()=>{if(!bench.isConnected)return phoneMQ.removeEventListener('change',rotate);placeTools();if(!msg.textContent.trim()&&!msg.childElementCount)refresh()};
+  placeTools();phoneMQ.addEventListener('change',rotate);
+  new ResizeObserver(()=>{if(shelf.isConnected&&phoneMQ.matches)document.documentElement.style.setProperty('--dock',shelf.offsetHeight+12+'px')}).observe(shelf)
+ }
  const fixColor=!session&&i===0&&m===1;
  if(!session&&m!==1)app.querySelector('.guide').remove();
  if(!session&&m===1&&!fixColor)app.querySelector('.guide').textContent='色はタップで、ブロックは動かして直そう。';
@@ -722,7 +749,11 @@ function creator(i=0,m=0,session=null){
   get('help').style.display='none';
   get('check').textContent='できた！ 動かす';
  }
- function refresh(){
+ function revealAboveShelf(r){
+ const shelf=document.getElementById('shelf'),lim=(shelf?Math.min(innerHeight,shelf.getBoundingClientRect().top):innerHeight)-8;
+ if(r.bottom>lim)window.scrollBy(0,Math.min(r.top-70,r.bottom-lim));else if(r.top<8)window.scrollBy(0,r.top-70)
+}
+function refresh(){
   if(session){session.code=d.code;saveExam()}
   else persist();
   app.querySelector('.picker')?.remove();
@@ -790,7 +821,7 @@ function creator(i=0,m=0,session=null){
     const path=JSON.parse(slot.dataset.slot);
     if(path.at(-1)!=='other')continue;
     const r=slot.getBoundingClientRect();
-    if(r.bottom>view.bottom-20)canvas.scrollTop+=r.bottom-view.bottom+20;
+    revealAboveShelf({top:r.top,bottom:r.bottom+12});
     break
    }
   }
@@ -854,7 +885,9 @@ function creator(i=0,m=0,session=null){
   requestAnimationFrame(()=>{
    if(!panel.isConnected)return;
    const r=slot.getBoundingClientRect(),end=panel.getBoundingClientRect().bottom;
-   if(end>innerHeight-12||r.top<70)window.scrollBy(0,Math.min(r.top-76,end-innerHeight+20))
+   const shelf=get('shelf'),low=getComputedStyle(shelf).position==='fixed'?Math.min(innerHeight,shelf.getBoundingClientRect().top):innerHeight;
+   // The open panel wins over keeping the sensor itself in view.
+   if(end>low-12)window.scrollBy(0,end-low+20);else if(r.top<70)window.scrollBy(0,r.top-76)
   });
   if(keyboard)panel.querySelector('button').focus({preventScroll:true});
   panel.onkeydown=e=>{if(e.key==='Escape')close()};
@@ -906,8 +939,7 @@ function creator(i=0,m=0,session=null){
    const node=canvas.querySelector(`[data-node='${JSON.stringify(inserted)}']`);
    if(node){
     const r=node.getBoundingClientRect(),view=canvas.getBoundingClientRect();
-    if(r.top<view.top)canvas.scrollTop+=r.top-view.top-6;
-    else if(r.bottom>view.bottom)canvas.scrollTop+=Math.min(r.top-view.top-6,r.bottom-view.bottom+6)
+    revealAboveShelf(r)
    }
   }
  }
@@ -932,7 +964,8 @@ function creator(i=0,m=0,session=null){
  }
  function start(e){
   if(e.target.closest('[data-slot]'))return;
-  if(e.pointerType==='touch'&&e.target.closest('#canvas svg')&&!e.target.closest('[data-node]')){
+  const phone=matchMedia('(max-width:600px)').matches;
+  if(e.pointerType==='touch'&&!phone&&e.target.closest('#canvas svg')&&!e.target.closest('[data-node]')){
    let y=e.clientY;
    canvas.setPointerCapture(e.pointerId);
    canvas.onpointermove=ev=>{
@@ -950,14 +983,21 @@ function creator(i=0,m=0,session=null){
   if(!el||!e.isPrimary||e.button!==0)return;
   e.preventDefault();
   const key=el.dataset.part,old=el.dataset.socket?JSON.parse(el.dataset.socket):null;
-  const phone=matchMedia('(max-width:600px)').matches;
-  const tapSlop=phone&&key?5:e.pointerType==='touch'?(key&&!isSensor(key)?5:14):5;
+  const hold=phone&&e.pointerType==='touch';
+  const tapSlop=hold?12:phone&&key?5:e.pointerType==='touch'?(key&&!isSensor(key)?5:14):5;
   const probe=old?at(old).test:isSensor(key)?sensorValue(key):null;
   const src=key||old?null:JSON.parse(el.dataset.node);
   const startX=e.clientX,startY=e.clientY,pid=e.pointerId;
   let ghost,hit,trash=false,frame,x=startX,y=startY;
   const lab=app.querySelector('.lab'),bin=get('bin');
   lab.setPointerCapture(pid);
+  // Phones: a quick swipe scrolls the page. Hold still briefly to pick up.
+  let armed=!hold,scrolled=false,timer,ended=false;
+  const stopNative=ev=>{if(armed&&ev.cancelable)ev.preventDefault()};
+  if(hold){
+   timer=setTimeout(()=>{if(scrolled)return;armed=true;el.classList.add('held');navigator.vibrate?.(12)},300);
+   window.addEventListener('touchmove',stopNative,{passive:false,capture:true})
+  }
   // Phones use the displayed rectangles themselves. Never choose a distant
   // slot, a clipped part of the SVG, or an invisible insertion point.
   let overlay,targets,badge,point,green,edgeSince=0;
@@ -984,14 +1024,14 @@ function creator(i=0,m=0,session=null){
    badge=document.createElement('b');point=document.createElement('i');
    overlay.append(badge,point);document.body.append(overlay)
   }
-  function phoneTarget(rect){
+  function phoneTarget(rect,limit){
    let chosen,held;
    for(const target of targets){
     const {slot,box,between}=target,dock=slot===get('where');
     const r=slot.getBoundingClientRect(),pad=dock?0:between?3:7;
     const left=Math.max(rect.left,r.left-pad),right=Math.min(rect.right,r.right+pad);
     const top=Math.max(0,dock?r.top:rect.top,r.top-pad);
-    const bottom=Math.min(innerHeight,dock?r.bottom:rect.bottom,r.bottom+pad);
+    const bottom=Math.min(limit,dock?r.bottom:rect.bottom,r.bottom+pad);
     box.hidden=trash||bottom-top<8||right-left<10||(!dock&&(r.bottom<=rect.top||r.top>=rect.bottom));
     box.classList.remove('chosen');
     if(box.hidden)continue;
@@ -1020,7 +1060,7 @@ function creator(i=0,m=0,session=null){
    bin.classList.toggle('hot',trash);
 
    hit?.classList.remove('snap');hit=null;
-   if(phone)hit=phoneTarget(rect);
+   if(phone){const limit=Math.min(innerHeight,get('shelf').getBoundingClientRect().top);hit=phoneTarget({left:rect.left,right:rect.right,top:rect.top,bottom:Math.min(rect.bottom,limit)},limit)}
    else{
     let min=Infinity;
     if(!trash&&x>=rect.left-30&&x<=rect.right+30&&y>=rect.top-20&&y<=rect.bottom+24){
@@ -1068,12 +1108,16 @@ function creator(i=0,m=0,session=null){
   }
   function scroll(){
    const r=canvas.getBoundingClientRect();
-   // Crossing the bottom edge from the shelf must not scroll the target away.
+   // Phones scroll the page, not the workspace. Hold near the top edge or
+   // just above the shelf for a moment; crossing the edge does not scroll.
    if(phone){
-    const nearEdge=x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom&&(y<38||y<r.top+24||y>r.bottom-24);
-    if(hit||!nearEdge)edgeSince=0;
+    const limit=get('shelf').getBoundingClientRect().top;
+    const inside=x>=r.left&&x<=r.right;
+    const up=inside&&y<60&&window.scrollY>0,down=inside&&y>limit-44&&y<limit&&innerHeight+window.scrollY<document.documentElement.scrollHeight-1;
+    if(hit||!(up||down))edgeSince=0;
     else if(!edgeSince)edgeSince=performance.now();
-    if(!edgeSince||performance.now()-edgeSince<300){frame=requestAnimationFrame(scroll);return}
+    if(edgeSince&&performance.now()-edgeSince>=300){window.scrollBy(0,up?-9:9);find()}
+    frame=requestAnimationFrame(scroll);return
    }
    // On short screens, reveal the workspace above the shelf without releasing.
    if(phone&&x>=r.left&&x<=r.right&&y<38&&r.top<0&&window.scrollY>0){
@@ -1087,9 +1131,13 @@ function creator(i=0,m=0,session=null){
   function move(ev){
    if(ev.pointerId!==pid)return;
    x=ev.clientX;y=ev.clientY;
+   if(!armed){
+    if(!scrolled&&Math.hypot(x-startX,y-startY)>=tapSlop){scrolled=true;clearTimeout(timer)}
+    return
+   }
    if(!ghost){
     if(old&&!probe)return;
-    if(Math.hypot(x-startX,y-startY)<tapSlop)return;
+    if(Math.hypot(x-startX,y-startY)<(hold?4:tapSlop))return;
     ghost=document.createElement('div');ghost.className='flying';
     ghost.innerHTML=probe?drawBlocks([],undefined,true,probe):drawBlocks([src?at(src):fromKey(key)],undefined,true);
     document.body.append(ghost);el.classList.add('carried');lab.classList.add('dragging');
@@ -1106,14 +1154,19 @@ function creator(i=0,m=0,session=null){
   // Capture on window also receives the release if the browser loses
   // pointer capture. A final touchend can substitute for a missing pointerup.
   const events={pointermove:move,pointerup:finish,pointercancel:finish,blur:finish};
-  if(e.pointerType==='touch')events.touchend=touchEnd;
+  if(e.pointerType==='touch')events.touchend=events.touchcancel=touchEnd;
   function touchEnd(ev){
-   if(ev.touches.length||!ghost||!hit||!el.contains(ev.target))return;
-   finish({type:'pointerup',pointerId:pid})
+   if(ev.touches.length)return;
+   if(!ghost){clearTimeout(timer);armed=!hold;el.classList.remove('held');window.removeEventListener('touchmove',stopNative,{capture:true})}
+   if(ev.type==='touchend'&&ghost&&hit&&el.contains(ev.target))return finish({type:'pointerup',pointerId:pid});
+   // Normally pointerup/pointercancel came first. Otherwise clean up.
+   setTimeout(()=>finish({type:'pointercancel',pointerId:pid}),350)
   }
   function finish(ev){
-   if(ev.type==='blur'?ev.target!==window:ev.pointerId!==pid)return;
+   if(ended||(ev.type==='blur'?ev.target!==window:ev.pointerId!==pid))return;
+   ended=true;
    for(const [type,fn] of Object.entries(events))window.removeEventListener(type,fn,true);
+   clearTimeout(timer);el.classList.remove('held');window.removeEventListener('touchmove',stopNative,{capture:true});
    // While green, commit the displayed target. Release coordinates must
    // never change it, even when the pointerup is over a different slot.
    if(ev.type==='pointerup'&&!hit&&!trash&&(ghost||phone&&key))move(ev);
@@ -1122,7 +1175,7 @@ function creator(i=0,m=0,session=null){
    bin.classList.remove('visible','hot');hit?.classList.remove('snap');
    get('where').classList.remove('dock');
    get('where').textContent='タップでつなぐ　'+place(d.position);
-   if(ev.type!=='pointerup')return;
+   if(ev.type!=='pointerup'||scrolled&&!ghost)return;
    if(!ghost){
     if(old&&Math.hypot(x-startX,y-startY)<tapSlop)chooseSensor(el);
     else if(key)tap(key);
@@ -1190,7 +1243,7 @@ function creator(i=0,m=0,session=null){
      focus?.focus({preventScroll:true});
      if(wrongColor&&focus)chooseSensor(focus)
     };
-    msg.append(retry);msg.scrollIntoView({block:'center'});return
+    msg.append(retry);msg.scrollIntoView({block:'center'});retry.scrollIntoView({block:'nearest'});return
    }
    result.className='passed';
    if(i===0&&m===1&&!diagnose(d.code,target))result.textContent='完成！ 赤を見つけるとくり返しをぬけて、次の命令で止まるよ。';
@@ -1213,7 +1266,7 @@ function creator(i=0,m=0,session=null){
    reflect.innerHTML='<summary>かんがえてみよう　'+question+'</summary><p>'+answer+'</p>';
    readings(reflect);msg.append(reflect);
    cleared.add(id);persist();
-   const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=document.createElement('button');next.className='advance';next.textContent=cleared.size===30?'全30題クリア！ ホームへ':m<2?'次へ進む →':'マップへ →';next.onclick=()=>cleared.size===30||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);msg.append(next);msg.scrollIntoView({block:'center'})
+   const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=document.createElement('button');next.className='advance';next.textContent=cleared.size===30?'全30題クリア！ ホームへ':m<2?'次へ進む →':'マップへ →';next.onclick=()=>cleared.size===30||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);msg.append(next);msg.scrollIntoView({block:'center'});next.scrollIntoView({block:'nearest'})
   })
  };
  refresh();scrollTo(0,0)
