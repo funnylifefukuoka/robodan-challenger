@@ -150,8 +150,102 @@ section.welcome{margin-top:6px}.welcome button{margin-top:7px;font-size:16px;pad
 }
 #myCode{font-size:26px;letter-spacing:.12em;width:fit-content;padding:4px 14px}
 .record details{border:0;box-shadow:none;padding:10px 0 0;margin:12px 0 0;border-top:1px solid #ccc;border-radius:0;font-size:16px}
+
+.lab .tools button,.lab .runbar button,.lab .modes button{min-height:44px}
+.lab .tag small,.lab .guide{font-size:15px;line-height:1.55}
+.lab .tools{position:sticky;top:0;z-index:12;background:white;padding:6px 0;border-bottom:1px solid #ced9e8}
+.lab.dragging .tools{visibility:hidden}
+.lab:has(#message .trial) .tools{position:static}
+.lab:has(#message .advance) #check{background:white;color:#354258;box-shadow:none}
+.lab #message .advance{font-size:20px;min-height:54px;text-align:center;background:#ffd23f;color:#181910;border:2px solid #181910}
+.lab #message summary{padding:10px 0;font-size:16px}
+.lab #message .passed{font-weight:bold;color:#095638}
+#palette button[data-part]::before{content:attr(aria-label);display:block;color:#173259;font-size:14px;line-height:1.4;font-weight:bold;margin-bottom:4px}
+#palette button[data-part],#palette button[data-part]:hover{flex-direction:column;justify-content:center}
+#canvas,#palette button{scroll-margin-top:70px}
+@media(max-width:680px){
+ main:has(.lab)>header{display:none}
+ .lab .tools{gap:5px;margin:4px 0 8px}
+ .lab .tools button{font-size:14px;padding:6px 2px;line-height:1.35}
+ .lab .tools{display:grid;grid-template-columns:1.45fr .96fr .96fr 2.1fr}
+ .lab .tools button{padding:6px 0;white-space:nowrap}
+ .lab .tools #check{white-space:normal;text-wrap:balance}
+ @media(max-width:359px){.lab .tools button{font-size:12px}.lab .tools{gap:3px}}
+ .lab .tag small{margin-top:2px}
+ #palette button[data-part],#palette button[data-part]:hover{padding:6px 2px;border-bottom:1px solid #dbe4ee}
+}
+@media(max-height:490px){.lab .tools{position:static}}
+
+.lab .finish:has(ruby),.lab .route span:has(ruby){padding-top:9px}
+ruby rt{font-size:max(11px,.6em);font-weight:500;letter-spacing:.025em}
+.lab .tag,.lab .guide,.lab #message,.lab h2{line-height:1.7}
+.lab #moreParts{font-size:15px;min-height:44px;margin:6px 0;text-align:center}
+.lab .simpleFix{grid-template-columns:1fr}
+.simpleFix #shelf,.simpleFix #where{display:none}
+@media(max-width:680px){
+ main>header{display:block;text-align:center;line-height:1.55}
+ main>header small{display:block;font-size:13px}
+}
+
+.lab #startLoop{display:block;width:auto;background:#ffbd39;color:#352400;font-weight:bold;border:2px solid #784600;box-shadow:0 3px #784600;min-height:48px;margin:8px 0 4px;padding:5px 14px;font-size:17px}
+@media(max-width:680px){
+ main:has(.lab){padding-top:4px}
+ #app:has(.lab)>nav{margin:3px 0 9px}
+ .lab h2{margin:6px 0;line-height:1.55}
+ .lab p{margin:5px 0}
+ .lab .tag{padding:6px 9px}
+ .lab .route,.lab .both{margin:5px 0}
+ .lab .modes{margin:0 0 6px}
+ .lab .tools button{font-size:clamp(12px,3.55vw,15px)}
+}
+.lab .tools #check.waiting{background:#fff;color:#23395f;border-color:#435979;box-shadow:0 3px #435979}
+.lab .modes button{line-height:1.25;padding:5px 0}
+.lab .modes ruby,.lab #startLoop ruby{line-height:1.4}
+.lab .modes button rt{font-size:10px}
+.lab #startLoop{padding-top:9px}
+.lab #message .advance{scroll-margin-bottom:14px}
+
+.lab .starters{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 3px}
+.lab .starters button{width:auto;margin:0;flex:1 0 auto;padding:7px 5px;font-size:15px;min-height:46px;border:2px solid #784600;border-radius:10px;box-shadow:0 3px #784600;color:#352400;background:#ffbd39;text-align:center}
+.lab .picker.compact{width:330px;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.lab .picker.compact button{font-size:15px;padding:4px 0;line-height:1.25}
+.lab .picker.compact button[style]:before{margin-right:5px;vertical-align:middle}
+.lab #message button{scroll-margin-bottom:14px}
+
+.lab #moreParts{display:block;min-height:44px;width:auto;margin:0 auto 2px;font-size:14px;border:none;background:none;box-shadow:none;color:#3e5873;text-decoration:underline;text-underline-offset:4px}
+.lab #message .retry{min-height:50px;text-align:center;background:#174cab;color:white;font-size:18px}
+.lab:has(.retry) #check{background:white;box-shadow:none}
+.town .lot .nm{font-size:clamp(13px,3.9vw,16px);white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding:1px 3px}
+.lab .guide,.lab p,.lab .tag small{line-height:1.65}
+.lab ruby rt{font-size:max(11px,.61em)}
+#canvas{overscroll-behavior-y:auto}
+
+.lab .picker.conditions{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border:2px solid #2b6592;border-radius:12px;box-shadow:none;width:auto;margin:4px;padding:7px;background:#f3faff}
+.lab .conditions .reflection{grid-column:1/-1}
+.lab .conditions:has(.reflection:first-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.lab .conditions:has(.reflection:first-child) .reflection{grid-column:auto}
+.lab .conditions button{font-size:15px;padding:3px 0;min-height:46px}
+.lab .conditions button[style]:before{width:17px;height:17px;margin-right:4px}
+.lab .pickerActions{grid-column:1/-1;display:flex;justify-content:space-between;gap:26px;border-top:1px solid #bacada;padding-top:3px}
+.lab .pickerActions button{width:auto;padding:4px 12px;border:none;background:none;color:#334961;text-decoration:underline}
+.lab .pickerActions button:last-child{margin-left:auto}
+.lab .pickerActions button:not(:last-child){color:#983b28}
+.lab .modes+h2:has(ruby){margin-top:15px}
+.lab:has(.conditions) .tools #check{background:white;box-shadow:none}
+
+.firstStep #where,.firstStep #shelf,.firstStep #canvas [data-slot]{display:none}
+.lab .firstStep{grid-template-columns:1fr}
+.lab #moreParts,.lab .conditions .pickerActions button{font-size:16px;min-height:46px}
+.lab #message .reflect{background:#fffdf4;border:1px solid #b6a77f;box-shadow:none;padding:0 10px;margin:10px 0}
+.lab #message .reflect summary{line-height:1.8}
+.lab #message .reflect p{font-size:16px}
+.lab #message details:not(.reflect){padding:0 10px;margin:10px 0;border:1px solid #869cbc;box-shadow:none}
+.lab #message .passed{padding-top:7px;line-height:1.85}
+@media(max-width:680px){
+ .lab:has(#attempt) .tools{grid-template-columns:1.45fr 1fr 2.45fr}
+}
 </style>
-<main><header>⚑　CHALLENGER <small>10ミッション ・ つくる 30題 ・ おさらい 43問</small></header><div id="app"></div><footer>ログイン不要。8文字のきろくコードでマップの星と旗を引き継げます。</footer></main>
+<main><header>⚑　CHALLENGER <small>10ミッション ・ 全30題 ・ おさらい 43問</small></header><div id="app"></div><footer>ログイン不要。8文字のきろくコードでマップの星と旗を引き継げます。</footer></main>
 <script>
 const zones=['赤で止まろう','もし、どっち？','進んで、調べよう','線をたどろう'];
 const branch=(test,body,other)=>({test,body,other,ifBlock:true});
@@ -290,7 +384,7 @@ function drawBlocks(program,selected,mini=false,probe=null){
        if(selected)out+='<g tabindex="0" role="button" aria-label="条件を選ぶ" data-socket="'+JSON.stringify([...route,index]).replaceAll('"','&quot;')+'" '+(!b.test?'data-empty':'')+'>';
        const sensorWidth=sensor(sx,y+30,b.test);
        if(selected)out+='</g>';
-       label(sx+sensorWidth+7,y+30,b.ifBlock?'なら':'まで繰り返す')
+       label(sx+sensorWidth+7,y+30,b.ifBlock?'なら':'までくりかえす','white',b.ifBlock?17:15)
      }
      y=stack(x+24,y+60,b.body,[...route,index,"body"]);
      if(b.other){split=y;label(x+36,y+23,'でなければ');y=stack(x+24,y+45,b.other,[...route,index,"other"])}
@@ -404,7 +498,7 @@ function diagram(i,m){
  return '<div class="route">カードを１枚、センサーの前に置いたままスタート</div>'
 }
 function modeButtons(i,m){
- return '<div class="modes">'+modes.map((name,j)=>'<button aria-pressed="'+(m===j)+'" onclick="creator('+i+','+j+')">'+(cleared.has(i*3+j)?'✓ ':j+1+'　')+name+'</button>').join('')+'</div>'
+ return '<div class="modes">'+modes.map((name,j)=>'<button aria-pressed="'+(m===j)+'" onclick="creator('+i+','+j+')">'+(cleared.has(i*3+j)?'✓ ':j+1+'　')+(j===2?'<ruby>応用<rt>おうよう</rt></ruby>':name)+'</button>').join('')+'</div>'
 }
 function resume(){
  const id=nextTask();
@@ -522,7 +616,7 @@ function playTrial(host,code,i,m,finish,goalCode){
  const ink={赤:'#e02c42',青:'#1661db',緑:'#008156',黒:'#182331',白:'#fff'};
  const panel=document.createElement('div');
  panel.className='trial';
- panel.innerHTML=`<div class="runbar"><b>${card?'カード実験':'テスト走行'}</b><button class="mute"></button><button class="skip">とばす</button></div>
+ panel.innerHTML=`<div class="runbar"><b>${card?'カードじっけん':'テストそうこう'}</b><button class="mute"></button><button class="skip">とばす</button></div>
  <svg viewBox="0 0 394 136" aria-label="ロボットの動き">
  <rect width="394" height="136" rx="12" fill="#fff"/>
  ${trace?'<path d="M0 68H394" stroke="#182331" stroke-width="32"/>':''}
@@ -569,8 +663,23 @@ function playTrial(host,code,i,m,finish,goalCode){
 // タッチではボタンの click より先に focusout が起きることがある。
 document.addEventListener('pointerdown',e=>{
  const panel=app.querySelector('.picker');
- if(panel&&!panel.contains(e.target))panel.remove()
+ if(panel&&!panel.classList.contains('conditions')&&!panel.contains(e.target))panel.remove()
 },true);
+function readings(root){
+ const words={完成:'かんせい',走行:'そうこう',実験:'じっけん',一番下:'いちばんした',確認:'かくにん',黒線:'くろせん',線:'せん',床:'ゆか',旗:'はた',数字:'すうじ',最初:'さいしょ',前進:'ぜんしん',直進:'ちょくしん',直線:'ちょくせん',繰:'く',変更:'へんこう',探:'さが',直:'なお',調:'しら',選:'えら',進:'すす',回:'かい',緑:'みどり',反射光:'はんしゃこう',条件:'じょうけん',設定:'せってい',命令:'めいれい',停止:'ていし',六角形:'ろっかくけい',応用:'おうよう',正解:'せいかい',移動:'いどう',左右:'さゆう',判定:'はんてい',順番:'じゅんばん',分岐:'ぶんき',実行:'じっこう',配達先:'はいたつさき',実技:'じつぎ',合図:'あいず',追加:'ついか'};
+ const pattern=new RegExp('('+Object.keys(words).join('|')+')','g');
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walker.nextNode())if(!walker.currentNode.parentElement.closest('svg,ruby,button,small'))nodes.push(walker.currentNode);
+ for(const node of nodes){
+  const parts=node.data.split(pattern);
+  if(parts.length===1)continue;
+  node.replaceWith(...parts.map((word,n)=>{
+   if(n%2===0)return word;
+   const ruby=document.createElement('ruby'),rt=document.createElement('rt');
+   rt.textContent=words[word];ruby.append(word,rt);return ruby
+  }))
+ }
+}
 function creator(i=0,m=0,session=null){
  const id=i*3+m;
  const [goal,keys,target,hint,seed]=task(i,m);
@@ -584,10 +693,31 @@ function creator(i=0,m=0,session=null){
  <article class="lab"><h2>${goal}</h2>${diagram(i,m)}
  <p class="guide" id="attempt">${session.first===null?'自分でブロックを組もう。最初の1回が得点になるよ。':'この問題は採点ずみ。もう一度動かして確かめよう。'}</p>`:
   '<nav><button onclick="home()">← ホームへ</button><small>ミッション ' +num(i)+' / 10</small><button onclick="intro('+i+')">おさらい</button></nav><article class="lab">'+modeButtons(i,m)+'<h2>'+titles[i]+'</h2><p>'+goal+'</p>'+diagram(i,m)+'<p class="guide">'+(i===0&&m===1?'水色の六角形の中の色をタップしよう。':m===1?'色はタップで変更。ブロックは引っぱって移動。棚へ戻すと消せるよ。':'オレンジのわくをつなぎ、水色の六角形をはめよう。色はタップで変更。')+'</p>';
- app.innerHTML=heading+'<div class="bench"><div id="shelf"><b>ブロック</b><div id="palette"></div><div id="insertLine" hidden></div><div id="bin">ここに戻すと消せるよ</div></div><div><div class="tag">🔒 設定ずみ　センサー A<small>置いたブロックはタップでも消せるよ</small></div><div id="canvas"></div><div id="where"></div></div></div><div class="tools"><button id="reset">最初から</button><button id="undo">１つ戻す</button><button id="help">ヒント</button><button id="check" class="go">できた！ 調べる</button></div><div role="status" id="message"></div></article>';
+ app.innerHTML=heading+'<div class="bench"><div id="shelf"><b>ブロック</b><div id="palette"></div><div id="insertLine" hidden></div><div id="bin">ここに戻すと消せるよ</div></div><div><div class="tag">🔒 センサー A は せっていずみ<small>置いたブロックはタップでも消せるよ</small></div><div id="canvas"></div><div id="where"></div></div></div><div class="tools"><button id="reset">最初から</button><button id="undo">１つ戻す</button><button id="help">ヒント</button><button id="check" class="go">できた！ 調べる</button></div><div role="status" id="message"></div></article>';
  const get=id=>document.getElementById(id),msg=get('message');
+ const bench=app.querySelector('.bench');
+ bench.before(app.querySelector('.tools'));
+ const fixColor=!session&&i===0&&m===1;
+ if(!session&&m!==1)app.querySelector('.guide').remove();
+ if(!session&&m===1&&!fixColor)app.querySelector('.guide').textContent='色はタップで、ブロックは動かして直そう。';
+ if(fixColor){
+  const more=document.createElement('button');
+  more.id='moreParts';
+  function showParts(open){
+   bench.classList.toggle('simpleFix',!open);
+   more.setAttribute('aria-expanded',String(open));
+   more.textContent=open?'− ブロックをしまう':'＋ ほかのブロックをつかう'
+  }
+  more.onclick=()=>showParts(bench.classList.contains('simpleFix'));
+  bench.after(more);showParts(false)
+ }
+ for(const el of app.querySelectorAll('.lab h2,.lab p,.lab .route,.lab .finish,.lab .tag'))readings(el);
+
+ get('reset').textContent='やりなおす';
+ get('undo').textContent='もどす';
+ get('undo').setAttribute('aria-label','１つ戻す');
  function at(path){return path.reduce((a,k)=>a[k],d.code)}
- function place(path){return !path.length?'プログラムの一番下':path.at(-1)==='other'?'「でなければ」の中':at(path.slice(0,-1)).ifBlock?'「もし」の中':'くり返しの中'}
+ function place(path){return !path.length?'プログラムのいちばん下':path.at(-1)==='other'?'「でなければ」の中':at(path.slice(0,-1)).ifBlock?'「もし」の中':'くり返しの中'}
  if(session){
   get('help').style.display='none';
   get('check').textContent='できた！ 動かす';
@@ -597,7 +727,7 @@ function creator(i=0,m=0,session=null){
   else persist();
   app.querySelector('.picker')?.remove();
   msg.textContent='';get('canvas').innerHTML=drawBlocks(d.code,d.position);
-  get('where').textContent='タップで追加　'+place(d.position);
+  get('where').textContent='タップでつなぐ　'+place(d.position);
   for(const el of get('canvas').querySelectorAll('[data-slot]:not([data-between])')){
    el.onclick=()=>{d.position=JSON.parse(el.dataset.slot);refresh()};
    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}
@@ -605,7 +735,51 @@ function creator(i=0,m=0,session=null){
   for(const slot of canvas.querySelectorAll('[data-socket]'))slot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseSensor(slot,true)}};
   if(i===0&&m===1&&!session){
    const color=d.code.find(b=>b.body)?.test;
-   app.querySelector('.tag small').textContent=color==='赤'?'赤を選んだね。下の「できた！ 調べる」を押そう。':color?'今は'+color+'。止まりたい線と同じ色に変えよう。':'六角形に色を入れよう。'
+   app.querySelector('.tag small').textContent=color==='赤'?'赤だね。「できた！ 調べる」を押そう。':color?'今は'+color+'。このままだとどうなるかな？':'六角形に色を入れよう。'
+  }
+  if(!session&&!(i===0&&m===1)){
+   const tag=app.querySelector('.tag small');
+   const empty=canvas.querySelector('[data-empty]');
+   tag.textContent=empty?'点線のわくをタップして、中に入れるものを選ぼう。':!d.code.length?'使いたいブロックをタップしよう。':'組めたら「できた！ 調べる」を押そう。'
+  }
+  if(!session)get('check').classList.toggle('waiting',!d.code.length||(m===1&&JSON.stringify(d.code)===JSON.stringify(seed)));
+  if(!session&&m!==1&&!d.code.length&&!(i===0&&m===0)){
+   const tag=app.querySelector('.tag small');
+   const choices=document.createElement('div');
+   choices.className='starters';
+   const names={loop:'までくり返す',one:'もし',choice:'もし・でなければ',always:'ずっと'};
+   for(const key of shelfKeys.filter(k=>names[k])){
+    const btn=document.createElement('button');
+    btn.textContent='＋ '+names[key];
+    btn.onclick=()=>{tap(key);canvas.scrollIntoView({block:'center'})};
+    choices.append(btn)
+   }
+   if(choices.childElementCount)tag.replaceChildren(choices.childElementCount===1?'まず、オレンジのわくをタップしよう。':'さいしょに使うわくをえらぼう。',choices)
+  }
+  if(!session&&i===0&&m===0){
+   const guide=app.querySelector('.tag small'),first=d.code[0];
+
+   bench.classList.toggle('firstStep',!first);
+   if(!first){
+    const startLoop=document.createElement('button');
+    startLoop.id='startLoop';
+    startLoop.innerHTML='＋ まで<ruby>繰<rt>く</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>す';
+    startLoop.onclick=()=>{
+     tap('loop');
+     canvas.scrollIntoView({block:'center'});
+     canvas.querySelector('[data-socket]')?.focus({preventScroll:true})
+    };
+    guide.replaceChildren('まず、オレンジのわくをタップしよう。',startLoop)
+   }else if(first.body&&!first.test)guide.textContent='水色の六角形をタップして、線の色を選ぼう。';
+   else if(first.body&&!first.body.length)guide.textContent='わくの中の「＋」に「移動を開始する」をつなごう。';
+   else if(first.body&&d.code.length===1)guide.textContent='わくの外の「＋」に「移動をやめる」をつなごう。';
+   else if(!first.body)guide.textContent='最初は「まで繰り返す」だよ。「もどす」でやりなおそう。';
+  }
+  if(fixColor&&!canvas.querySelector('[data-socket]')&&bench.classList.contains('simpleFix'))get('moreParts').click();
+  const tip=app.querySelector('.tag small');
+  if(!session){
+   tip.setAttribute('aria-live','polite');
+   if(i===0&&m===0&&d.code.length)tip.textContent=tip.textContent.replaceAll('六角形','ろっかくけい').replaceAll('選ぼう','えらぼう').replaceAll('最初','さいしょ')
   }
   get('undo').disabled=!d.history.length;
   // Inserting in the upper branch moves the lower branch below the viewport.
@@ -621,7 +795,7 @@ function creator(i=0,m=0,session=null){
    }
   }
  }
- function notify(t){msg.textContent=t;msg.scrollIntoView({block:'nearest'})}
+ function notify(t){msg.textContent=t;readings(msg);msg.scrollIntoView({block:'nearest'})}
  const canvas=get('canvas'),palette=get('palette');
  const clone=o=>JSON.parse(JSON.stringify(o));
   const isSensor=k=>k==='color'||k==='reflection';
@@ -661,24 +835,30 @@ function creator(i=0,m=0,session=null){
    const button=document.createElement('button');
    button.textContent=name;
    if(color)button.style.setProperty('--swatch',color);
+   if(name.startsWith('反射光'))button.className='reflection';
    button.onclick=e=>{if(e.detail&&pressed!==button)return;close();fn()};
    panel.append(button)
   };
   if(!dualStop(i,m))for(const [name,color] of Object.entries({赤:'#ed263c',青:'#1566de',緑:'#00a961',黒:'#252530'}))add(name,()=>setTest(path,name),color);
   if(hasLight)for(const n of dualStop(i,m)?['50','70','95']:['50'])add('反射光 ＜ '+n,()=>setTest(path,n));
-  if(value)add('はずす',()=>setTest(path,''));
-  add('閉じる',()=>{});
-  app.querySelector('.lab').append(panel);
-  const r=slot.getBoundingClientRect();
-  panel.style.left=Math.max(5,Math.min(innerWidth-panel.offsetWidth-5,r.left))+'px';
-  const below=innerHeight-r.bottom,above=r.top;
-  const down=below>=panel.offsetHeight+13||below>=above;
-  const room=(down?below:above)-13;
-  if(room>=60){panel.style.maxHeight=room+'px';panel.style.overflowY='auto'}
-  panel.style.top=Math.max(5,Math.min(innerHeight-panel.offsetHeight-5,down?r.bottom+8:r.top-panel.offsetHeight-8))+'px';
+  const actions=document.createElement('div');
+  actions.className='pickerActions';
+  if(value){add('はずす',()=>setTest(path,''));actions.append(panel.lastChild)}
+  add('とじる',()=>{});
+  actions.append(panel.lastChild);
+  panel.append(actions);
+  panel.classList.add('conditions');
+  panel.setAttribute('aria-label','センサーの条件');
+  canvas.after(panel);
+  // Move the page only after the opening tap's click has landed.
+  requestAnimationFrame(()=>{
+   if(!panel.isConnected)return;
+   const r=slot.getBoundingClientRect(),end=panel.getBoundingClientRect().bottom;
+   if(end>innerHeight-12||r.top<70)window.scrollBy(0,Math.min(r.top-76,end-innerHeight+20))
+  });
   if(keyboard)panel.querySelector('button').focus({preventScroll:true});
   panel.onkeydown=e=>{if(e.key==='Escape')close()};
-  panel.onfocusout=e=>{if(e.relatedTarget&&!panel.contains(e.relatedTarget))close()}
+  panel.onfocusout=e=>{if(keyboard&&e.relatedTarget&&!panel.contains(e.relatedTarget))close()}
  }
  const hasLight=keys.split(' ').some(k=>/Dark|low/.test(k));
  const shelfKeys=[...new Set(keys.split(' ').filter(k=>!session||i<7||!['sound','light'].includes(k)).map(group))];
@@ -733,7 +913,7 @@ function creator(i=0,m=0,session=null){
  }
  for(const k of shelfKeys){
   const btn=document.createElement('button');
-  btn.setAttribute('aria-label',({loop:'まで繰り返す',one:'もし',choice:'もし・でなければ',color:'色センサー',reflection:'反射光'})[k]||parts[k][0]);btn.dataset.part=k;
+  btn.setAttribute('aria-label',({loop:'までくりかえす',one:'もし',choice:'もし・でなければ',color:'色センサー',reflection:'反射光'})[k]||parts[k][0]);btn.dataset.part=k;
   btn.innerHTML=preview(k);
   btn.onclick=e=>{if(!e.detail)tap(k,true)};
   palette.append(btn)
@@ -753,9 +933,16 @@ function creator(i=0,m=0,session=null){
  function start(e){
   if(e.target.closest('[data-slot]'))return;
   if(e.pointerType==='touch'&&e.target.closest('#canvas svg')&&!e.target.closest('[data-node]')){
-   const top=canvas.scrollTop,y=e.clientY;
+   let y=e.clientY;
    canvas.setPointerCapture(e.pointerId);
-   canvas.onpointermove=ev=>{canvas.scrollTop=top+y-ev.clientY};
+   canvas.onpointermove=ev=>{
+    if(ev.pointerId!==e.pointerId)return;
+    const dy=y-ev.clientY,top=canvas.scrollTop;
+    y=ev.clientY;
+    canvas.scrollTop+=dy;
+    const rest=dy-(canvas.scrollTop-top);
+    if(Math.abs(rest)>=1)window.scrollBy(0,rest)
+   };
    canvas.onlostpointercapture=()=>{canvas.onpointermove=null};
    return
   }
@@ -934,7 +1121,7 @@ function creator(i=0,m=0,session=null){
    get('insertLine').hidden=true;cancelAnimationFrame(frame);ghost?.remove();el.classList.remove('carried');lab.classList.remove('dragging');
    bin.classList.remove('visible','hot');hit?.classList.remove('snap');
    get('where').classList.remove('dock');
-   get('where').textContent='タップで追加　'+place(d.position);
+   get('where').textContent='タップでつなぐ　'+place(d.position);
    if(ev.type!=='pointerup')return;
    if(!ghost){
     if(old&&Math.hypot(x-startX,y-startY)<tapSlop)chooseSensor(el);
@@ -957,6 +1144,11 @@ function creator(i=0,m=0,session=null){
   }
   for(const [type,fn] of Object.entries(events))window.addEventListener(type,fn,true)
  }
+ // A touch on a sensor is handled on pointerup. Do not let a second
+ // browser-generated click hit a different block after scrolling.
+ canvas.addEventListener('touchend',ev=>{
+  if(ev.cancelable&&ev.target.closest('[data-socket]'))ev.preventDefault()
+ },{passive:false});
  canvas.onpointerdown=palette.onpointerdown=start;
  get('undo').onclick=()=>{if(d.history.length){[d.code,d.position]=JSON.parse(d.history.pop());refresh()}};
  get('reset').onclick=()=>{save();d.code=clone(seed);d.position=seed[0]?.repeat?[0,'body']:[];refresh()};
@@ -967,6 +1159,7 @@ function creator(i=0,m=0,session=null){
   msg.append(more);more.scrollIntoView({block:'nearest'})
  };
  get('check').onclick=()=>{
+  app.querySelector('.conditions')?.remove();
   const problem=grade(d.code,target,i,m);
   if(!d.code.length)return notify(problem);
   if(session){
@@ -984,10 +1177,43 @@ function creator(i=0,m=0,session=null){
   playTrial(msg,d.code,i,m,()=>{
    const result=document.createElement('div');
    msg.append(result);result.textContent=problem||(diagnose(d.code,target)?'完成！ お題どおりに動いたよ！':'完成！ '+learn[i]);
-   if(problem)return result.scrollIntoView({block:'nearest'});
+   if(problem){
+    const wrongColor=fixColor&&d.code[0]?.test!=='赤'&&d.code[0]?.body;
+    if(wrongColor)result.textContent='水色の六角形を見てね。止まりたい線と同じ色かな？';
+    readings(result);
+    const retry=document.createElement('button');
+    retry.textContent=wrongColor?'色をなおす ↑':'プログラムをなおす ↑';retry.className='retry';
+    retry.onclick=()=>{
+     msg.replaceChildren();
+     const focus=wrongColor?canvas.querySelector('[data-socket]'):canvas.querySelector('[data-empty]');
+     (focus||canvas).scrollIntoView({block:focus?'center':'start'});
+     focus?.focus({preventScroll:true});
+     if(wrongColor&&focus)chooseSensor(focus)
+    };
+    msg.append(retry);msg.scrollIntoView({block:'center'});return
+   }
+   result.className='passed';
    if(i===0&&m===1&&!diagnose(d.code,target))result.textContent='完成！ 赤を見つけるとくり返しをぬけて、次の命令で止まるよ。';
+   readings(result);
+   const reflect=document.createElement('details');
+   reflect.className='reflect';
+   const questions=[
+    ['止まる色を変えたら？','同じ線では止まれなくなるよ。線の色と、六角形の色を見くらべよう。'],
+    ['合図を出す順番は？','上から順に動くから、先に出る合図が変わるよ。'],
+    ['ちがう色のカードを見せたら？','「もし」の中は、条件が合うときだけ動くよ。わくの外はどの色でも動くよ。'],
+    ['下のわくはいつ動く？','「もし」の条件に合わないときに「でなければ」の中が動くよ。'],
+    ['なぜ「ずっと」がいるの？','進む間も色をくり返し調べるためだよ。１回だけだと、あとから来る色に気づけないよ。'],
+    ['２つの「もし」は両方動く？','それぞれの条件が合えば、上から順に両方とも動くよ。'],
+    ['色を調べるのはいつ？','配達先で止まってからだよ。先に調べると出発した場所の色になるよ。'],
+    ['もし曲がる向きが同じなら？','白でも黒でも同じ向きに曲がると、線からはなれたときに、もどれないよ。'],
+    ['白と黒のまん中の数字は？','白は90、黒は10。まん中は50だね。左右を決めるのに使ったよ。'],
+    ['停止はなぜわくの外？','くり返しの中だと、曲がるたびに止まるよ。外なら赤い線に着いてから止まるよ。']
+   ];
+   const [question,answer]=questions[i];
+   reflect.innerHTML='<summary>かんがえてみよう　'+question+'</summary><p>'+answer+'</p>';
+   readings(reflect);msg.append(reflect);
    cleared.add(id);persist();
-   const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=document.createElement('button');next.textContent=cleared.size===30?'全30題クリア！ ホームへ':m<2?'次へ進む →':'マップへ →';next.onclick=()=>cleared.size===30||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);msg.append(next);next.scrollIntoView({block:'nearest'})
+   const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=document.createElement('button');next.className='advance';next.textContent=cleared.size===30?'全30題クリア！ ホームへ':m<2?'次へ進む →':'マップへ →';next.onclick=()=>cleared.size===30||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);msg.append(next);msg.scrollIntoView({block:'center'})
   })
  };
  refresh();scrollTo(0,0)
@@ -1068,7 +1294,7 @@ function diagnose(actual,goal,area='設定の下'){
 
 function describe(list){
  const names={go:'前進開始',stop:'移動をやめる',gap:'空欄',sound:'音',light:'光',left:'左へ進む',right:'右へ進む'};
- return list.map(b=>typeof b==='string'?names[b]:(b.repeat?'ずっと':(b.ifBlock?'もし':'')+(isReflection(b.test)?'反射光が'+b.test+'より小さい':b.test)+(b.ifBlock?'なら':'まで繰り返す'))+'【'+describe(b.body)+(b.other?'、でなければ'+describe(b.other):'')+'】').join('、')
+ return list.map(b=>typeof b==='string'?names[b]:(b.repeat?'ずっと':(b.ifBlock?'もし':'')+(isReflection(b.test)?'反射光が'+b.test+'より小さい':b.test)+(b.ifBlock?'なら':'までくりかえす'))+'【'+describe(b.body)+(b.other?'、でなければ'+describe(b.other):'')+'】').join('、')
 }
 const tasks={
  1:['赤で止めてから音を鳴らそう', ['赤まで前進をくり返す','移動をやめる','音を鳴らす'],[...halt,'sound'],['白い床から赤まで進むには？','音を出す前に車輪を止めよう。','止めたあとに合図しよう。']],
@@ -1398,7 +1624,7 @@ function practicalFeedback(session,msg,problem,target){
   msg.append(answer)
  }
  const next=document.createElement('button');
- next.className='go';next.id='nextExam';
+ next.className='go advance';next.id='nextExam';
  next.textContent=session.picks.length+1===session.ids.length?'結果を見る →':'次のお題へ →';
  next.onclick=()=>{
   session.picks.push(session.first);session.code=null;session.first=null;
@@ -1421,7 +1647,7 @@ function nextTask(){
  return Array.from({length:30},(_,i)=>(current+i)%30).find(id=>!cleared.has(id))??0
 }
 const townCols=()=>innerWidth<580?3:5;
-const shortNames=['赤で止まれ','停止と合図','もし、赤なら','音と光','走って判定','２つのもし','配達ロボ','色で走ろう','反射光','赤で停止'];
+const shortNames=['赤で止まれ','停止と合図','もし、赤なら','音と光','走って判定','２つのもし','はいたつロボ','色で走ろう','はんしゃこう','赤で停止'];
 const colors=['#3d97e0','#f08a24','#9067d8','#1f9e78'];
 let lastLot;
 function home(){
@@ -1441,8 +1667,8 @@ function home(){
  app.innerHTML=`<div class="mapHead"><div><b>チャレンジャー　★ ${cleared.size} / 30</b>
  <h1>${won?'全10ステージ制覇！':'ロボ団タウン'}</h1></div>
  <button class="go" onclick="${won?'examLobby()':'resume()'}">${won?'実技テスト':num(at)+' '+modes[id%3]} →</button></div>
- <div id="statusText">${won?'旗が10本そろったよ！':'家を選んで「つくる・なおす・応用」の星を３つ集めると、旗が立つよ。'}</div>
- <div class="course"><div class="sky">${CLOUD('46%')+CLOUD('77%')}<span class="sign"><b>旗　${lessons.filter((_,i)=>progress(i)===3).length} / 10</b><i></i></span></div>
+ <div id="statusText">${won?'旗が10本そろったよ！':'家をえらんで「つくる・なおす・おうよう」の星を３つ集めると、はたが立つよ。'}</div>
+ <div class="course"><div class="sky">${CLOUD('46%')+CLOUD('77%')}<span class="sign"><b>はた　${lessons.filter((_,i)=>progress(i)===3).length} / 10</b><i></i></span></div>
  <div class="town" data-c="${cols}" style="--c:${cols}">${lots}
  <button class="castleGate" onclick="examLobby()"><span>${CASTLE}${best>=passScore?FLAG:''}</span><span>ゴール！ 実技テスト<small>${exam?(exam.redo?'とき直し':'続き')+'　第'+Math.min(exam.picks.length+1,exam.ids.length)+'問から':bestText()}</small></span></button>
  <svg class="street" viewBox="0 0 ${cols} ${rows}" preserveAspectRatio="none" aria-hidden="true"><polyline class="r1" points="${pts.join(' ')}"/><polyline class="r2" points="${pts.join(' ')}"/></svg>
