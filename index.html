@@ -973,7 +973,7 @@ function creator(i=0,m=0,session=null){
    msg.append(result);result.textContent=problem||(diagnose(d.code,target)?'完成！ お題どおりに動いたよ！':'完成！ '+learn[i]);
    if(problem)return result.scrollIntoView({block:'nearest'});
    cleared.add(id);persist();
-   const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=document.createElement('button');next.textContent=cleared.size===30?'全30題クリア！ ホームへ':m<2?'次は「'+modes[m+1]+'」 →':'マップへ →';next.onclick=()=>cleared.size===30||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);msg.append(next);next.scrollIntoView({block:'nearest'})
+   const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=document.createElement('button');next.textContent=cleared.size===30?'全30題クリア！ ホームへ':m<2?'次へ進む →':'マップへ →';next.onclick=()=>cleared.size===30||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);msg.append(next);next.scrollIntoView({block:'nearest'})
   })
  };
  refresh();scrollTo(0,0)
