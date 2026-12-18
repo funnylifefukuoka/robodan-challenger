@@ -204,6 +204,7 @@ ruby rt{font-size:max(11px,.6em);font-weight:500;letter-spacing:.025em}
 .lab .modes button rt{font-size:10px}
 .lab #startLoop{padding-top:9px}
 .lab #message .advance{scroll-margin-bottom:14px}
+.lab #message .advance.skipNext{background:white;font-size:17px;min-height:48px}
 
 .lab .starters{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 3px}
 .lab .starters button{width:auto;margin:0;flex:1 0 auto;padding:7px 5px;font-size:15px;min-height:46px;border:2px solid #784600;border-radius:10px;box-shadow:0 3px #784600;color:#352400;background:#ffbd39;text-align:center}
@@ -254,14 +255,33 @@ ruby rt{font-size:max(11px,.6em);font-weight:500;letter-spacing:.025em}
  .lab #shelf .tools{position:static;margin:0 0 6px;padding:0;border-bottom:none;background:none;flex:none}
  #palette{overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:0;grid-auto-rows:max-content;align-content:start;background:white;border:1px solid #ccd4df;border-radius:12px}
  .simpleFix #shelf,.firstStep #shelf{display:flex}.simpleFix #palette,.firstStep #palette{display:none}
+ .lab.judging #shelf{display:none}
  #canvas{max-height:none;min-height:150px;overflow:visible}
- #canvas svg,#canvas [data-node],#canvas [data-node] *,#canvas [data-socket],#palette button[data-part],#palette button[data-part]:hover{touch-action:pan-y}
+ /* Blocks never let the browser scroll: the page handles those touches itself. */
+ #canvas svg{touch-action:pan-y}
+ #canvas [data-node],#canvas [data-node] *,#canvas [data-socket],#palette button[data-part],#palette button[data-part]:hover{touch-action:none}
  .held{outline:3px solid #0b8250;outline-offset:2px;border-radius:10px}
  #canvas .held{outline:none;filter:drop-shadow(0 0 5px #0b8250)}
 }
 </style>
 <main><header>⚑　CHALLENGER <small>10ミッション ・ 全30題 ・ おさらい 43問</small></header><div id="app"></div><footer>ログイン不要。8文字のきろくコードでマップの星と旗を引き継げます。</footer></main>
 <script>
+// Phones: the touch on a block is followed by the screen's own handler
+// (see touchstart in the lab). Listeners exist before any touch begins.
+let touchNow=null,coastId=0,renders=0,turns=0;
+// Any new touch stops a coasting scroll. A second finger anywhere cancels
+// the block in hand.
+window.addEventListener('touchstart',ev=>{
+ coastId++;
+ if(touchNow&&ev.touches.length>1){const old=touchNow;touchNow=null;old.end({type:'touchcancel'})}
+},{passive:true,capture:true});
+for(const type of ['touchmove','touchend','touchcancel'])window.addEventListener(type,ev=>{
+ if(!touchNow)return;
+ const t=[...ev.changedTouches].find(t=>t.identifier===touchNow.id);
+ if(!t)return;
+ if(type==='touchmove')touchNow.move(ev,t);
+ else{const s=touchNow;touchNow=null;s.end(ev,t)}
+},{passive:false,capture:true});
 const zones=['赤で止まろう','もし、どっち？','進んで、調べよう','線をたどろう'];
 const branch=(test,body,other)=>({test,body,other,ifBlock:true});
 const until=(test,body=['go'])=>({test,body}), forever=(...body)=>({repeat:true,body});
@@ -614,6 +634,7 @@ function beep(kind){
  osc.connect(gain).connect(context.destination);osc.start(t);osc.stop(t+length)
 }
 function playTrial(host,code,i,m,finish,goalCode){
+ host.closest('.lab')?.classList.add('judging');
  const {frames,trace,card,color}=trial(code,i,m);
  if(dualStop(i,m)){
   const second=trial(code,i,m,color==='赤'?'青':'赤');
@@ -677,8 +698,8 @@ function playTrial(host,code,i,m,finish,goalCode){
 
 // タッチではボタンの click より先に focusout が起きることがある。
 document.addEventListener('pointerdown',e=>{
- const panel=app.querySelector('.picker');
- if(panel&&!panel.classList.contains('conditions')&&!panel.contains(e.target))panel.remove()
+ for(const panel of app.querySelectorAll('.picker'))
+  if(!panel.classList.contains('conditions')&&!panel.contains(e.target))panel.remove()
 },true);
 function readings(root){
  const words={完成:'かんせい',走行:'そうこう',実験:'じっけん',一番下:'いちばんした',確認:'かくにん',黒線:'くろせん',線:'せん',床:'ゆか',旗:'はた',数字:'すうじ',最初:'さいしょ',前進:'ぜんしん',直進:'ちょくしん',直線:'ちょくせん',繰:'く',変更:'へんこう',探:'さが',直:'なお',調:'しら',選:'えら',進:'すす',回:'かい',緑:'みどり',反射光:'はんしゃこう',条件:'じょうけん',設定:'せってい',命令:'めいれい',停止:'ていし',六角形:'ろっかくけい',応用:'おうよう',正解:'せいかい',移動:'いどう',左右:'さゆう',判定:'はんてい',順番:'じゅんばん',分岐:'ぶんき',実行:'じっこう',配達先:'はいたつさき',実技:'じつぎ',合図:'あいず',追加:'ついか'};
@@ -700,8 +721,10 @@ function creator(i=0,m=0,session=null){
  const [goal,keys,target,hint,seed]=task(i,m);
  function draft(code){return {code:JSON.parse(JSON.stringify(code)),history:[],position:code[0]?.repeat?[0,'body']:[]}}
  if(!session){
+  persist(true);// 別タブのクリアと下書きを先に取り込む（今の課題からは離れるので、その下書きも取り込む）
   current=id;
-  if(!drafts.has(id))drafts.set(id,draft(seed))
+  // クリア済みは記録だけ残し、開くたびに最初の配置から。
+  if(!drafts.has(id)||cleared.has(id))drafts.set(id,draft(seed))
  }
  const d=session?draft(session.code??seed):drafts.get(id);
  const heading=session?`<nav><button onclick="home()">← ホームへ</button><b>${session.redo?'とき直し':'実技テスト'}</b><small>第 ${session.picks.length+1} / ${session.ids.length} 問</small></nav>
@@ -720,10 +743,14 @@ function creator(i=0,m=0,session=null){
    if(phoneMQ.matches){shelf.prepend(tools);heading.textContent='ブロックは ながおしで 持てるよ（タップでも つなげる）'}
    else{bench.before(tools);heading.textContent='ブロック';document.documentElement.style.removeProperty('--dock')}
   };
-  const rotate=()=>{if(!bench.isConnected)return phoneMQ.removeEventListener('change',rotate);placeTools();if(!msg.textContent.trim()&&!msg.childElementCount)refresh()};
+  const rotate=()=>{if(!bench.isConnected)return phoneMQ.removeEventListener('change',rotate);placeTools();if(!msg.textContent.trim()&&!msg.childElementCount)refresh();else turns++};
   placeTools();phoneMQ.addEventListener('change',rotate);
   new ResizeObserver(()=>{if(shelf.isConnected&&phoneMQ.matches)document.documentElement.style.setProperty('--dock',shelf.offsetHeight+12+'px')}).observe(shelf)
+  // While the robot runs and the result is shown, the phone shelf closes.
+  // It opens again when the message is cleared (fixing the program).
+  new MutationObserver(()=>{if(!msg.textContent.trim()&&!msg.childElementCount)openShelf()}).observe(msg,{childList:true,characterData:true,subtree:true})
  }
+ function openShelf(){app.querySelector('.lab')?.classList.remove('judging')}
  const fixColor=!session&&i===0&&m===1;
  if(!session&&m!==1)app.querySelector('.guide').remove();
  if(!session&&m===1&&!fixColor)app.querySelector('.guide').textContent='色はタップで、ブロックは動かして直そう。';
@@ -750,13 +777,14 @@ function creator(i=0,m=0,session=null){
   get('check').textContent='できた！ 動かす';
  }
  function revealAboveShelf(r){
- const shelf=document.getElementById('shelf'),lim=(shelf?Math.min(innerHeight,shelf.getBoundingClientRect().top):innerHeight)-8;
+ const shelf=document.getElementById('shelf'),lim=(shelf?.offsetHeight?Math.min(innerHeight,shelf.getBoundingClientRect().top):innerHeight)-8;
  if(r.bottom>lim)window.scrollBy(0,Math.min(r.top-70,r.bottom-lim));else if(r.top<8)window.scrollBy(0,r.top-70)
 }
 function refresh(){
+  renders++;
   if(session){session.code=d.code;saveExam()}
   else persist();
-  app.querySelector('.picker')?.remove();
+  for(const old of app.querySelectorAll('.picker'))old.remove();
   msg.textContent='';get('canvas').innerHTML=drawBlocks(d.code,d.position);
   get('where').textContent='タップでつなぐ　'+place(d.position);
   for(const el of get('canvas').querySelectorAll('[data-slot]:not([data-between])')){
@@ -790,7 +818,7 @@ function refresh(){
   if(!session&&i===0&&m===0){
    const guide=app.querySelector('.tag small'),first=d.code[0];
 
-   bench.classList.toggle('firstStep',!first);
+   // ブロックの棚は最初から出す（ボタンは近道として残す）。
    if(!first){
     const startLoop=document.createElement('button');
     startLoop.id='startLoop';
@@ -800,11 +828,11 @@ function refresh(){
      canvas.scrollIntoView({block:'center'});
      canvas.querySelector('[data-socket]')?.focus({preventScroll:true})
     };
-    guide.replaceChildren('まず、オレンジのわくをタップしよう。',startLoop)
+    guide.replaceChildren('まず「まで繰り返す」をつなごう。ブロックから選ぶか、ここを押してね。',startLoop)
    }else if(first.body&&!first.test)guide.textContent='水色の六角形をタップして、線の色を選ぼう。';
    else if(first.body&&!first.body.length)guide.textContent='わくの中の「＋」に「移動を開始する」をつなごう。';
    else if(first.body&&d.code.length===1)guide.textContent='わくの外の「＋」に「移動をやめる」をつなごう。';
-   else if(!first.body)guide.textContent='最初は「まで繰り返す」だよ。「もどす」でやりなおそう。';
+   else if(!first.body)guide.textContent=d.history.length?'最初は「まで繰り返す」だよ。「もどす」でやりなおそう。':'最初は「まで繰り返す」だよ。「やりなおす」を押して、さいしょからつくろう。';
   }
   if(fixColor&&!canvas.querySelector('[data-socket]')&&bench.classList.contains('simpleFix'))get('moreParts').click();
   const tip=app.querySelector('.tag small');
@@ -852,7 +880,8 @@ function refresh(){
   refresh()
  }
  function chooseSensor(slot,keyboard=false){
-  app.querySelector('.picker')?.remove();
+  openShelf();
+  for(const old of app.querySelectorAll('.picker'))old.remove();
   const path=JSON.parse(slot.dataset.socket),value=at(path).test;
   const panel=document.createElement('div');
   panel.className='picker';
@@ -951,6 +980,8 @@ function refresh(){
   palette.append(btn)
  }
  function eraseMenu(src,x,y){
+  // Only one menu at a time: an older one would act on stale positions.
+  for(const old of app.querySelectorAll('.picker'))old.remove();
   const node=at(src),panel=document.createElement('div');
   panel.className='picker erase';
   const label=node.body?.length||node.other?.length?'中もまとめて消す':'消す';
@@ -965,6 +996,8 @@ function refresh(){
  function start(e){
   if(e.target.closest('[data-slot]'))return;
   const phone=matchMedia('(max-width:600px)').matches;
+  // Phones: touches come through touchstart below, never as pointers.
+  if(phone&&e.pointerType==='touch'&&!e.touch)return;
   if(e.pointerType==='touch'&&!phone&&e.target.closest('#canvas svg')&&!e.target.closest('[data-node]')){
    let y=e.clientY;
    canvas.setPointerCapture(e.pointerId);
@@ -988,16 +1021,24 @@ function refresh(){
   const probe=old?at(old).test:isSensor(key)?sensorValue(key):null;
   const src=key||old?null:JSON.parse(el.dataset.node);
   const startX=e.clientX,startY=e.clientY,pid=e.pointerId;
-  let ghost,hit,trash=false,frame,x=startX,y=startY;
+  let ghost,hit,trash=false,binLock=false,frame,x=startX,y=startY;
   const lab=app.querySelector('.lab'),bin=get('bin');
-  lab.setPointerCapture(pid);
-  // Phones: a quick swipe scrolls the page. Hold still briefly to pick up.
-  let armed=!hold,scrolled=false,timer,ended=false;
-  const stopNative=ev=>{if(armed&&ev.cancelable)ev.preventDefault()};
-  if(hold){
-   timer=setTimeout(()=>{if(scrolled)return;armed=true;el.classList.add('held');navigator.vibrate?.(12)},300);
-   window.addEventListener('touchmove',stopNative,{passive:false,capture:true})
-  }
+  if(!e.touch)lab.setPointerCapture(pid);
+  // Phones: a quick swipe scrolls the page. Hold still briefly and the
+  // block lifts at once. A hold released without moving stays a tap.
+  // A drag belongs to one drawing of the program. After a redraw, any
+  // target it found is stale, even ones that stay on the page.
+  // A rotation that keeps the result shown also ends the drag.
+  const drawn=renders,turned=turns,stale=()=>!el.isConnected||!lab.isConnected||renders!==drawn||turns!==turned;
+  let armed=!hold,scrolled=false,timer,ended=false,armX=startX,armY=startY,moved=false,me,wasJudging=false;
+  // Moves are delivered once per frame: wait one frame so a swipe that
+  // began just before 0.15s is seen before deciding it was a hold.
+  if(hold)timer=setTimeout(()=>requestAnimationFrame(()=>{
+   if(scrolled||ended)return;
+   if(stale())return finish({type:'pointercancel',pointerId:pid});
+   armed=true;armX=x;armY=y;el.classList.add('held');navigator.vibrate?.(12);
+   if(!(old&&!probe)){lift();find()}
+  }),150);
   // Phones use the displayed rectangles themselves. Never choose a distant
   // slot, a clipped part of the SVG, or an invisible insertion point.
   let overlay,targets,badge,point,green,edgeSince=0;
@@ -1053,7 +1094,9 @@ function refresh(){
    const rect=canvas.getBoundingClientRect(),br=bin.getBoundingClientRect();
    // Require entry into the shelf, then tolerate a small wobble along its edge.
    const margin=trash?14:0;
-   trash=!!(src||old)&&x>=br.left-margin&&x<=br.right+margin&&y>=br.top-margin&&y<=br.bottom+margin;
+   const inBin=x>=br.left-margin&&x<=br.right+margin&&y>=br.top-margin&&y<=br.bottom+margin;
+   if(!inBin)binLock=false;
+   trash=!!(src||old)&&inBin&&!binLock;
    const block=src&&at(src);
    const prompt=trash?(old?'離すとセンサーが外れるよ':block.body?.length||block.other?.length?'離すと中もまとめて消えるよ':'離すと消えるよ'):'ここに戻すと消せるよ';
    if(bin.textContent!==prompt)bin.textContent=prompt;
@@ -1107,6 +1150,8 @@ function refresh(){
    ghost.style.opacity=trash?'.15':hit?'.48':'.85';
   }
   function scroll(){
+   // The screen was rebuilt under the finger: drop the block.
+   if(stale())return finish({type:'pointercancel',pointerId:pid});
    const r=canvas.getBoundingClientRect();
    // Phones scroll the page, not the workspace. Hold near the top edge or
    // just above the shelf for a moment; crossing the edge does not scroll.
@@ -1114,7 +1159,8 @@ function refresh(){
     const limit=get('shelf').getBoundingClientRect().top;
     const inside=x>=r.left&&x<=r.right;
     const up=inside&&y<60&&window.scrollY>0,down=inside&&y>limit-44&&y<limit&&innerHeight+window.scrollY<document.documentElement.scrollHeight-1;
-    if(hit||!(up||down))edgeSince=0;
+    // A hold that has not moved yet never scrolls by itself.
+    if(hit||!(up||down)||hold&&!moved)edgeSince=0;
     else if(!edgeSince)edgeSince=performance.now();
     if(edgeSince&&performance.now()-edgeSince>=300){window.scrollBy(0,up?-9:9);find()}
     frame=requestAnimationFrame(scroll);return
@@ -1130,53 +1176,78 @@ function refresh(){
   }
   function move(ev){
    if(ev.pointerId!==pid)return;
+   // The screen was rebuilt under the finger: drop the block.
+   if(stale())return finish({type:'pointercancel',pointerId:pid});
    x=ev.clientX;y=ev.clientY;
    if(!armed){
     if(!scrolled&&Math.hypot(x-startX,y-startY)>=tapSlop){scrolled=true;clearTimeout(timer)}
     return
    }
    if(!ghost){
-    if(old&&!probe)return;
-    if(Math.hypot(x-startX,y-startY)<(hold?4:tapSlop))return;
-    ghost=document.createElement('div');ghost.className='flying';
-    ghost.innerHTML=probe?drawBlocks([],undefined,true,probe):drawBlocks([src?at(src):fromKey(key)],undefined,true);
-    document.body.append(ghost);el.classList.add('carried');lab.classList.add('dragging');
-    if(src||old)bin.classList.add('visible');
-    if(!probe&&d.code.at(-1)?.repeat!==true){
-     const last=get('where');last.classList.add('dock');last.dataset.slot='[]';last.dataset.index=d.code.length;
-     last.textContent='＋ わくの外・一番下につなぐ'
-    }
-    if(phone)prepareTargets();
-    frame=requestAnimationFrame(scroll)
+    if(old&&!probe||hold||Math.hypot(x-startX,y-startY)<tapSlop)return;
+    lift()
    }
+   if(hold&&!moved&&Math.hypot(x-armX,y-armY)>=4)moved=true;
    find()
+  }
+  function lift(){
+   // A closed shelf opens now. If it opens under the finger, the bin
+   // works only after the finger has left it once.
+   wasJudging=lab.classList.contains('judging');
+   binLock=phone&&wasJudging;openShelf();
+   ghost=document.createElement('div');ghost.className='flying';
+   ghost.innerHTML=probe?drawBlocks([],undefined,true,probe):drawBlocks([src?at(src):fromKey(key)],undefined,true);
+   document.body.append(ghost);el.classList.add('carried');lab.classList.add('dragging');
+   if(src||old)bin.classList.add('visible');
+   if(!probe&&d.code.at(-1)?.repeat!==true){
+    const last=get('where');last.classList.add('dock');last.dataset.slot='[]';last.dataset.index=d.code.length;
+    last.textContent='＋ わくの外・一番下につなぐ'
+   }
+   if(phone)prepareTargets();
+   frame=requestAnimationFrame(scroll)
   }
   // Capture on window also receives the release if the browser loses
   // pointer capture. A final touchend can substitute for a missing pointerup.
-  const events={pointermove:move,pointerup:finish,pointercancel:finish,blur:finish};
-  if(e.pointerType==='touch')events.touchend=events.touchcancel=touchEnd;
+  const events=e.touch?{blur:finish}:{pointermove:move,pointerup:finish,pointercancel:finish,blur:finish};
+  if(e.pointerType==='touch'&&!e.touch)events.touchend=events.touchcancel=touchEnd;
   function touchEnd(ev){
    if(ev.touches.length)return;
-   if(!ghost){clearTimeout(timer);armed=!hold;el.classList.remove('held');window.removeEventListener('touchmove',stopNative,{capture:true})}
+   if(!ghost){clearTimeout(timer);armed=!hold;el.classList.remove('held')}
    if(ev.type==='touchend'&&ghost&&hit&&el.contains(ev.target))return finish({type:'pointerup',pointerId:pid});
    // Normally pointerup/pointercancel came first. Otherwise clean up.
    setTimeout(()=>finish({type:'pointercancel',pointerId:pid}),350)
   }
-  function finish(ev){
-   if(ended||(ev.type==='blur'?ev.target!==window:ev.pointerId!==pid))return;
-   ended=true;
-   for(const [type,fn] of Object.entries(events))window.removeEventListener(type,fn,true);
-   clearTimeout(timer);el.classList.remove('held');window.removeEventListener('touchmove',stopNative,{capture:true});
-   // While green, commit the displayed target. Release coordinates must
-   // never change it, even when the pointerup is over a different slot.
-   if(ev.type==='pointerup'&&!hit&&!trash&&(ghost||phone&&key))move(ev);
-   overlay?.remove();
-   get('insertLine').hidden=true;cancelAnimationFrame(frame);ghost?.remove();el.classList.remove('carried');lab.classList.remove('dragging');
+  // Remove the lifted block and every mark of the drag.
+  function putBack(){
+   overlay?.remove();cancelAnimationFrame(frame);ghost?.remove();
+   el.classList.remove('carried','held');lab.classList.remove('dragging');
+   if(!lab.isConnected)return;
+   get('insertLine').hidden=true;
    bin.classList.remove('visible','hot');hit?.classList.remove('snap');
    get('where').classList.remove('dock');
    get('where').textContent='タップでつなぐ　'+place(d.position);
-   if(ev.type!=='pointerup'||scrolled&&!ghost)return;
-   if(!ghost){
+  }
+  function finish(ev){
+   if(ended||(ev.type==='blur'?ev.target!==window:ev.pointerId!==pid))return;
+   ended=true;if(touchNow&&touchNow===me)touchNow=null;
+   for(const [type,fn] of Object.entries(events))window.removeEventListener(type,fn,true);
+   clearTimeout(timer);el.classList.remove('held');
+   // A block lifted by holding but never moved stays a tap.
+   const still=hold&&ghost&&!moved,gone=stale()||!!hit&&!hit.isConnected;
+   // While green, commit the displayed target. Release coordinates must
+   // never change it, even when the pointerup is over a different slot.
+   if(ev.type==='pointerup'&&!gone&&!still&&!hit&&!trash&&(ghost||phone&&key&&!hold))move(ev);
+   putBack();
+   // Lifting opened a shelf closed for judging. If nothing was moved, put it
+   // back as it was.
+   if(wasJudging&&el.isConnected&&lab.isConnected&&renders===drawn&&(gone||ev.type!=='pointerup'||still))lab.classList.add('judging');
+   // After a screen change, nothing here belongs to the new screen.
+   if(!lab.isConnected)return;
+   // After a rebuild, commit nothing: the block in hand is an old one.
+   if(gone||ev.type!=='pointerup'||scrolled&&!ghost)return;
+   // A swipe that jumped far only at release is not a tap.
+   if(hold&&(!ghost||still)&&Math.hypot(ev.clientX-startX,ev.clientY-startY)>=tapSlop)return;
+   if(!ghost||still){
     if(old&&Math.hypot(x-startX,y-startY)<tapSlop)chooseSensor(el);
     else if(key)tap(key);
     else if(src)eraseMenu(src,startX,startY);
@@ -1195,7 +1266,60 @@ function refresh(){
    else if(hit)drop(key,src,JSON.parse(hit.dataset.slot),Number(hit.dataset.index));
    else get('where').textContent=phone?'点線が緑になったら離そう。':'緑に光るところで離そう。わくは２重まで、「ずっと」は最後だよ。';
   }
-  for(const [type,fn] of Object.entries(events))window.addEventListener(type,fn,true)
+  for(const [type,fn] of Object.entries(events))window.addEventListener(type,fn,true);
+  if(!e.touch)return;
+  // Before the hold: a small wobble keeps the page still, a swipe scrolls it.
+  const swipe=swiper(e,el.closest('#palette'));
+  return me={id:e.touch,
+   move(ev,t){
+    if(ended)return;
+    if(stale())return finish({type:'pointercancel',pointerId:pid});
+    // Moves are delivered late. One that happened before 0.15s belongs to
+    // the time before the hold: a swipe puts the lifted block back, and a
+    // small wobble neither drags nor counts as moving. Both times come from
+    // touch events, so they share one clock.
+    const early=e.since>0&&ev.timeStamp>0&&ev.timeStamp-e.since<150;
+    if(early&&armed){
+     // A small early wobble only moves the point the drag is measured from.
+     if(Math.hypot(t.clientX-startX,t.clientY-startY)<tapSlop){armX=t.clientX;armY=t.clientY;if(ev.cancelable)ev.preventDefault();return}
+     putBack();ghost=hit=null;trash=false;armed=false;scrolled=true;
+     if(wasJudging)lab.classList.add('judging')
+    }
+    move({pointerId:pid,clientX:t.clientX,clientY:t.clientY});
+    if(ended)return;
+    if(!armed&&scrolled)swipe.move(ev,t);
+    else if(ev.cancelable)ev.preventDefault()
+   },
+   end(ev,t){
+    finish({type:ev.type==='touchend'?'pointerup':'pointercancel',pointerId:pid,clientX:t?.clientX??x,clientY:t?.clientY??y});
+    if(ev.type==='touchend'&&!armed)swipe.end()
+   }}
+ }
+ // Scrolling by hand, for touches the browser is not allowed to scroll.
+ function pan(box,dy){if(box)box.scrollTop-=dy;else window.scrollBy(0,-dy)}
+ function coast(box,v){
+  const id=++coastId,lab=canvas.closest('.lab');let last=performance.now();
+  const step=now=>{
+   if(id!==coastId||Math.abs(v)<.02||!lab.isConnected||box&&!box.isConnected)return;
+   const dt=Math.min(32,Math.max(0,now-last));last=now;
+   pan(box,v*dt);v*=Math.pow(.95,dt/16);requestAnimationFrame(step)
+  };
+  requestAnimationFrame(step)
+ }
+ function swiper(p,box){
+  let on=false,lastY=p.clientY,lastT=0,vel=0;
+  return {
+   move(ev,t){
+    if(!on&&Math.hypot(t.clientX-p.clientX,t.clientY-p.clientY)<12)return;
+    // Not cancelable: the browser is already scrolling by itself.
+    if(!ev.cancelable)return;
+    ev.preventDefault();
+    const now=performance.now(),dy=t.clientY-lastY;
+    if(on&&now>lastT)vel=.8*dy/(now-lastT)+.2*vel;
+    on=true;lastY=t.clientY;lastT=now;pan(box,dy)
+   },
+   end(){if(on&&performance.now()-lastT<80)coast(box,vel)}
+  }
  }
  // A touch on a sensor is handled on pointerup. Do not let a second
  // browser-generated click hit a different block after scrolling.
@@ -1203,6 +1327,28 @@ function refresh(){
   if(ev.cancelable&&ev.target.closest('[data-socket]'))ev.preventDefault()
  },{passive:false});
  canvas.onpointerdown=palette.onpointerdown=start;
+ // Phones: a touch on a block is taken over from its very first moment, so
+ // the browser never starts a scroll that would cancel the pick-up (iOS).
+ app.querySelector('.lab').addEventListener('touchstart',ev=>{
+  if(!matchMedia('(max-width:600px)').matches)return;
+  // A second finger cancels the block in hand and starts nothing.
+  // With one finger, a leftover touch is stale.
+  if(touchNow){const old=touchNow;touchNow=null;old.end({type:'touchcancel'})}
+  if(ev.touches.length!==1)return;
+  const t=ev.changedTouches[0],target=t.target;
+  if(!target.closest)return;
+  // Taps on slots stay native clicks. Inside a block, swipes scroll by hand.
+  if(target.closest('#canvas [data-slot]')){
+   const s=swiper(t,null),lab=canvas.closest('.lab');
+   // After a screen change the old finger scrolls nothing.
+   touchNow={id:t.identifier,move:(ev,t)=>{if(lab.isConnected)s.move(ev,t);else touchNow=null},end:ev=>{if(ev.type==='touchend'&&lab.isConnected)s.end()}};return
+  }
+  if(!target.closest('#canvas [data-socket],#canvas [data-node],#palette [data-part]'))return;
+  const session=start({target,clientX:t.clientX,clientY:t.clientY,pointerId:'t'+t.identifier,pointerType:'touch',isPrimary:true,button:0,touch:t.identifier+1,since:ev.timeStamp,preventDefault(){}});
+  if(!session)return;
+  session.id=t.identifier;touchNow=session;
+  if(ev.cancelable)ev.preventDefault()
+ },{passive:false});
  get('undo').onclick=()=>{if(d.history.length){[d.code,d.position]=JSON.parse(d.history.pop());refresh()}};
  get('reset').onclick=()=>{save();d.code=clone(seed);d.position=seed[0]?.repeat?[0,'body']:[];refresh()};
  get('help').onclick=()=>{
@@ -1216,7 +1362,7 @@ function refresh(){
   const problem=grade(d.code,target,i,m);
   if(!d.code.length)return notify(problem);
   if(session){
-   app.querySelector('.picker')?.remove();
+   for(const old of app.querySelectorAll('.picker'))old.remove();
    if(session.first===null){session.first=!problem;saveExam()}
    const controls=app.querySelectorAll('.bench,.tools');
    controls.forEach(el=>el.inert=true);
@@ -1226,6 +1372,13 @@ function refresh(){
     practicalFeedback(session,msg,problem,target)
    },target);
    return
+  }
+  function nextButton(passed){
+   const all=passed&&cleared.size===30,next=document.createElement('button');
+   next.className=passed?'advance':'advance skipNext';
+   next.textContent=all?'全30題クリア！ ホームへ':m<2?'次へ進む →':'マップへ →';
+   next.onclick=()=>all||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);
+   return next
   }
   playTrial(msg,d.code,i,m,()=>{
    const result=document.createElement('div');
@@ -1243,7 +1396,12 @@ function refresh(){
      focus?.focus({preventScroll:true});
      if(wrongColor&&focus)chooseSensor(focus)
     };
-    msg.append(retry);msg.scrollIntoView({block:'center'});retry.scrollIntoView({block:'nearest'});return
+    msg.append(retry);
+    // 間違えても答えを見られる・次へ進める（クリアにはならない）。
+    const answer=document.createElement('details');answer.className='answer';
+    answer.innerHTML='<summary>答えを見る</summary>'+examples(target);msg.append(answer);
+    msg.append(nextButton(false));
+    msg.scrollIntoView({block:'center'});retry.scrollIntoView({block:'nearest'});return
    }
    result.className='passed';
    if(i===0&&m===1&&!diagnose(d.code,target))result.textContent='完成！ 赤を見つけるとくり返しをぬけて、次の命令で止まるよ。';
@@ -1266,7 +1424,7 @@ function refresh(){
    reflect.innerHTML='<summary>かんがえてみよう　'+question+'</summary><p>'+answer+'</p>';
    readings(reflect);msg.append(reflect);
    cleared.add(id);persist();
-   const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=document.createElement('button');next.className='advance';next.textContent=cleared.size===30?'全30題クリア！ ホームへ':m<2?'次へ進む →':'マップへ →';next.onclick=()=>cleared.size===30||m===2?home():creator(Math.floor((id+1)/3),(id+1)%3);msg.append(next);msg.scrollIntoView({block:'center'});next.scrollIntoView({block:'nearest'})
+   const pic=document.createElement('details');pic.innerHTML='<summary>完成したプログラムを見る</summary>'+drawBlocks(d.code,null);msg.append(pic);const next=nextButton(true);msg.append(next);msg.scrollIntoView({block:'center'});next.scrollIntoView({block:'nearest'})
   })
  };
  refresh();scrollTo(0,0)
@@ -1540,12 +1698,14 @@ function restore(){
   if(!data){unreadable=true;return}
   combine(data);
   if(Number.isInteger(state.current)&&state.current>=0&&state.current<30)current=state.current;
+  // 旧版は正解したプログラムも下書きに残していた。クリア済みの下書きは読まない。
   for(const [id,code] of state.drafts){
+   if(cleared.has(id))continue;
    if(Number.isInteger(id)&&id>=0&&id<30&&validDraft(code))drafts.set(id,{code,history:[],position:[]})
   }
  }catch{unreadable=true}
 }
-function persist(){
+function persist(leaving=false){
  try{
   if(unreadable)return;
   // 別タブで増えた星や、こちらで触っていない下書きも残す。
@@ -1556,12 +1716,12 @@ function persist(){
    combine(data);
    const prior=new Map(lastSave?JSON.parse(lastSave).drafts:[]);
    for(const [id,code] of remote.drafts){
-    if(id===current&&app.querySelector(".lab"))continue;
+    if(!leaving&&id===current&&app.querySelector(".lab")||cleared.has(id))continue;
     if(Number.isInteger(id)&&id>=0&&id<30&&validDraft(code)&&JSON.stringify(drafts.get(id)?.code)===JSON.stringify(prior.get(id)))
      drafts.set(id,{code,history:[],position:[]})
    }
   }
-  const state=JSON.stringify({code:backupCode(),current,drafts:[...drafts].map(([id,d])=>[id,d.code])});
+  const state=JSON.stringify({code:backupCode(),current,drafts:[...drafts].filter(([id])=>!cleared.has(id)).map(([id,d])=>[id,d.code])});
   localStorage.setItem(storageKey,state);
   stored=localStorage.getItem(storageKey)===state;
   if(stored)lastSave=state
@@ -1670,7 +1830,7 @@ function practicalFeedback(session,msg,problem,target){
  if(problem){
   const again=document.createElement('button');
   again.textContent='ブロックを直す';
-  again.onclick=()=>document.querySelector('.bench').scrollIntoView({block:'center'});
+  again.onclick=()=>{document.querySelector('.lab')?.classList.remove('judging');document.querySelector('.bench').scrollIntoView({block:'center'})};
   msg.append(again);
   const answer=document.createElement('details');
   answer.innerHTML='<summary>正解のブロックを見る</summary>'+examples(target);
@@ -1704,7 +1864,7 @@ const shortNames=['赤で止まれ','停止と合図','もし、赤なら','音�
 const colors=['#3d97e0','#f08a24','#9067d8','#1f9e78'];
 let lastLot;
 function home(){
- persist();
+ persist(true);
  const cols=townCols(),rows=Math.ceil(10/cols),won=cleared.size===30;
  const id=nextTask(),at=won?9:Math.floor(id/3);
  const pts=[],lots=lessons.map(([zone],i)=>{
