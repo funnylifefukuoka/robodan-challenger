@@ -76,6 +76,7 @@
 }
 .modes{display:flex;gap:6px;margin:4px 0 12px}.modes button{width:auto;flex:1;text-align:center;margin:0;padding:6px 2px;font-size:16px;background:#fff;border:1px solid #a5b4cc;box-shadow:none;color:#23416c}.modes button[aria-pressed=true]{background:#164cb5;color:white;border-color:#164cb5}
 .route{padding:8px 12px;border:1px solid #dce3ed;border-radius:10px;background:white;color:#19283d;font-size:16px;margin:8px 0}.route span,.finish{display:inline-block;border-radius:6px;padding:1px 9px;color:white}
+.fig{margin:8px 0}.fig svg{display:block;width:100%;max-width:460px;height:auto}
 .finish{display:block;text-align:center;background:#ce2539}.finish.blue{background:#2054cd}.courseRoad .road{margin:5px 0;background:white;color:#172437}.road.reverse{flex-direction:row-reverse}
 .lab .guide{font-size:14px}.lab .tools button{min-width:0}.lab .tools #reset{flex:.8}.lab .tools #check{flex:1.5}.lab nav{margin:8px 0}
 .meter{display:flex;gap:6px;margin:10px 0 4px}.meter i{height:6px;background:#fff6;border-radius:6px;flex:1}.meter .full{background:#138658}
@@ -247,9 +248,11 @@ ruby rt{font-size:max(11px,.6em);font-weight:500;letter-spacing:.025em}
 }
 @media(max-width:600px){
  /* Phones: shelf and buttons stay at the bottom; the page itself scrolls. */
- #shelf{position:fixed;left:0;right:0;bottom:0;z-index:9000;margin:0;background:#fffbea;border:none;border-top:2px solid #252218;box-shadow:0 -4px 14px #1c1a1433;padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;max-height:44vh;max-height:44dvh}
- body:has(#shelf){padding-bottom:var(--dock,46vh)}
- html:has(#shelf){scroll-padding-bottom:var(--dock,46vh)}
+ #shelf{position:fixed;left:0;right:0;bottom:0;z-index:9000;margin:0;background:#fffbea;border:none;border-top:2px solid #252218;box-shadow:0 -4px 14px #1c1a1433;padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;max-height:30vh;max-height:30dvh}
+ body:has(#shelf){padding-bottom:var(--dock,32vh)}
+ html:has(#shelf){scroll-padding-bottom:var(--dock,32vh)}
+ /* 横向きなど低い画面：見出しを隠し、ブロック一覧が使える高さを残す */
+ @media(max-height:480px){#shelf{max-height:max(30vh,140px);max-height:max(30dvh,140px)}html #shelf>b{display:none}}
  #shelf>b{display:block;font-size:13px;color:#374760;margin:0 2px 4px;text-align:center}
  .simpleFix #shelf>b,.firstStep #shelf>b{display:none}
  .lab #shelf .tools{position:static;margin:0 0 6px;padding:0;border-bottom:none;background:none;flex:none}
@@ -495,7 +498,7 @@ const fixes=[
  ['黒線をたどって赤で止めたい。今は走るたびに停止の命令が出るよ。',[until('赤',[edge,'stop'])],'停止をいちばん外のわくの下へ移そう。']
 ];
 const extras=[
- ['白い床から青い線まで、まっすぐ進んで止まろう。',[until('青'),'stop'],'手前の赤い線では止めないよ。'],
+ ['白い床から青い線まで、まっすぐ進んで止まろう。手前の赤い線は とおりすぎるよ。',[until('青'),'stop'],'手前の赤い線では止めないよ。'],
  ['緑までまっすぐ進んで、停止、ライト、音の順に合図しよう。',[until('緑'),'stop','light','sound'],'わくの下に３つの命令を順番につなごう。'],
  ['緑のときだけライトをつけよう。そのあと、どの色でも１回音を鳴らそう。',[branch('緑',['light']),'sound'],'全員に共通の命令は「もし」の外だよ。'],
  ['青ならライト、それ以外なら音。カードを１回だけ調べよう。',[branch('青',['light'],['sound'])],'上の段は青のとき、下の段は青以外だよ。'],
@@ -518,19 +521,69 @@ function task(i,m){
  const [extra,answer,tip]=extras[i], [error,seed,clue]=fixes[i];
  return [m===0?text:m===1?error:extra,palette+(i===9?' sound':''),m===2?answer:goal,[hint,clue,tip][m],m===1?seed:[]]
 }
+// 問題の図：本番のミッションのコース図のように、上から見たコースを描く（試走アニメと同じ大きさ・同じロボット）。
 function diagram(i,m){
- if(dualStop(i,m))return '<div class="route">この問題の反射光　白 90・赤 60・青 30<br>色を使わず、赤と青の２コースで試すよ。</div>';
+ m=m??0;
+ const ink={赤:'#e02c42',青:'#1661db',緑:'#008156',黒:'#182331',白:'#fff'};
+ const t=(x,y,s,o={})=>'<text x="'+x+'" y="'+y+'" font-size="'+(o.size||15)+'" font-weight="'+(o.w||800)+'" fill="'+(o.fill||'#1c2433')+'" text-anchor="'+(o.anchor||'middle')+'">'+s+'</text>';
+ const tag=(x,y,s,bg,w)=>{w=w||s.length*15+18;return '<rect x="'+(x-w/2)+'" y="'+(y-13)+'" width="'+w+'" height="24" rx="12" fill="'+bg+'"/>'+t(x,y+5,s,{fill:bg==='#fff'||bg==='#ffe98a'?'#1c2433':'#fff'})};
+ const bot=(x,y,turn=0)=>'<g transform="translate('+x+' '+y+') rotate('+turn+')" stroke="#142333" stroke-width="2"><g fill="#283849"><rect x="-53" y="-23" width="34" height="12" rx="4"/><rect x="-53" y="11" width="34" height="12" rx="4"/></g><rect x="-58" y="-15" width="47" height="30" rx="6" fill="#ffcf32"/><rect x="-51" y="-10" width="20" height="20" rx="4" fill="#fff"/><path d="M-26 -6L-20 0L-26 6" fill="none" stroke-width="3"/><path d="M-11 0H0" stroke-width="7"/><circle r="5" stroke="#47bcf9" stroke-width="3" fill="#fff"/></g>';
+ const arrow=(d)=>'<path d="'+d+'" fill="none" stroke="#f2690d" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/>';
+ const head=(x,y)=>'<path d="M'+(x-11)+' '+(y-8)+'L'+x+' '+y+'L'+(x-11)+' '+(y+8)+'" fill="none" stroke="#f2690d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+ const line=(x,c,y1=0,y2=136)=>'<path d="M'+x+' '+y1+'V'+y2+'" stroke="'+ink[c]+'" stroke-width="16"'+(c==='白'?' stroke-opacity="0"':'')+'/>';
+ const svg=(body,label,h=136)=>'<figure class="fig"><svg viewBox="0 0 394 '+h+'" role="img" aria-label="'+label+'"><rect x="1" y="1" width="392" height="'+(h-2)+'" rx="12" fill="#fff" stroke="#b9c3d2" stroke-width="2"/>'+body+'</svg></figure>';
+ // ２つのコース（赤でも青でも同じプログラムで止まる）
+ if(i===6&&m>=3){
+  let b='';
+  for(const [y,c,v] of [[38,'赤',60],[104,'青',30]]){
+   b+=line(322,c,y-26,y+26)+bot(66,y)+arrow('M84 '+y+'H300')+head(306,y)+t(352,y-12,c+' '+v,{size:14})+t(352,y+19,'とまる',{size:14});
+  }
+  b+=t(190,73,'白い みち 90　色は つかわない',{size:14,fill:'#5b6577'});
+  return svg(b,'赤いコースと青いコース。反射光は白90・赤60・青30。色は使わず、どちらも同じプログラムで線で止まる',142)
+ }
+ // ライントレース：黒線をたどって赤い線で止まる
  if(i>=7){
- const ends='<b class="finish">赤い線で停止</b>';
- const black='黒'+(i===8?' 10':''),white='白'+(i===8?' 90':'');
- return '<div class="courseRoad">'+ends+'<div class="both"><span>'+white+'</span><b>↑</b><span>'+black+'</span><b>↑</b><span>'+white+'</span></div><small>左のふち・右のふち、どちらをたどっても OK</small></div>'
+  const extra=m===2?({7:'ライト',8:'♪ 音',9:'♪ 音'})[i]:'';
+  let b='<path d="M0 68H394" stroke="#182331" stroke-width="32"/>'+line(322,'赤')+bot(66,52)+
+   arrow('M84 52Q98 38 112 52T140 52T168 52T196 52T224 52T252 52T280 52L290 52')+head(298,52)+
+   t(110,24,i===8?'白 90':'白',{size:14,anchor:'start',fill:'#5b6577'})+t(20,108,i===8?'白 90':'白',{size:14,anchor:'start',fill:'#5b6577'})+t(200,73,i===8?'黒 10':'黒',{size:14,fill:'#fff'})+
+   tag(338,22,'赤で とまる','#e02c42',100)+t(180,124,'どちらの ふちを 走っても OK',{size:13,w:700,fill:'#5b6577'});
+  if(extra)b+=tag(358,116,extra,'#ffe98a',64);
+  return svg(b,'白い床の上の黒い線のふち（黒と白のさかいめ）をたどって、赤い線で止まる。どちらのふちを走ってもOK'+(i===8?'。反射光は白90・黒10':'')+(extra?'。止まったら'+(extra==='ライト'?'ライトをつける':'音を鳴らす'):''))
  }
- if(i===6)return '<div class="route"><strong>白い道 90</strong> → <b>マット 50未満</b> → 停止した場所で色を読む</div>';
- if([0,1,4].includes(i)){
- const color=m===2?({0:'青',1:'緑',4:'黒'})[i]:'赤';
- return '<div class="route"><strong>白い床　</strong>➜　➜　➜　<span style="background:'+({赤:'#ce2539',緑:'#007449',青:'#2054cd',黒:'#18202e'})[color]+'">'+color+'で停止</span></div>'
+ // カード：ロボットは動かず、センサーの前のカードの色を調べる
+ if([2,3,5].includes(i)){
+  const rules={
+   2:m===2?[['緑','ライト'],['どの色でも','♪ 音（1回）']]:[['赤','♪ 音（1回）'],['ほかの色','なにもしない']],
+   3:m===2?[['青','ライト'],['ほかの色','♪ 音']]:[['赤','♪ 音'],['ほかの色','ライト']],
+   5:m===2?[['① 赤','ライト'],['② 反射光 ＜ 50','♪ 音']]:[['① 反射光 ＜ 50','♪ 音'],['② 緑','ライト']]
+  }[i];
+  let b='<rect x="56" y="18" width="62" height="100" rx="9" fill="#eef1f6" stroke="#8291a8" stroke-width="2" stroke-dasharray="6 4"/>'+t(87,108,'カード',{size:13,fill:'#5b6577'})+bot(66,62)+t(87,40,'?',{size:20,fill:'#5b6577'});
+  rules.forEach(([c,act],n)=>{
+   const y=40+n*46,chip=ink[c.replace(/^[①②] /,'')];
+   b+=(chip?'<rect x="140" y="'+(y-14)+'" width="'+(c.length*15+18)+'" height="28" rx="7" fill="'+chip+'"/>'+t(140+(c.length*15+18)/2,y+5,c,{fill:'#fff'}):t(140,y+5,c,{anchor:'start'}));
+   b+=t(i===5?284:246,y+6,'→',{size:18,fill:'#f2690d'})+t(i===5?302:268,y+5,act,{anchor:'start'});
+  });
+  if(i===5)b+=t(140,128,'りょうほう 出ることもあるよ',{size:12,w:700,anchor:'start',fill:'#5b6577'});
+  else b+=t(140,128,'カードは うごかさない',{size:12,w:700,anchor:'start',fill:'#5b6577'});
+  const said={'♪ 音':'音を鳴らす','♪ 音（1回）':'音を1回鳴らす','ライト':'ライトをつける','なにもしない':'何もしない'};
+  return svg(b,'センサーの前にカードを1まい置いたまま、動かさない。'+rules.map(([c,a])=>(c==='どの色でも'?'そのあと、どの色でも':c==='ほかの色'?'それ以外なら':c.replace(/^[①②] /,'').replace(' ＜ ','が')+(c.includes('＜')?'より小さければ':'なら'))+said[a]).join('、')+(i===5?'。両方の条件に当てはまると、順番に両方の合図が出る':''))
  }
- return '<div class="route">カードを１枚、センサーの前に置いたままスタート</div>'
+ // まっすぐ進んで止まるコース
+ const stopColor=m===2?({0:'青',1:'緑',4:'黒',6:'青'})[i]||'赤':'赤';
+ let b=bot(66,68)+arrow('M84 68H296')+head(302,68)+line(322,i===6?'白':stopColor)+t(26,24,i===6?'白い みち 90':'白い ゆか',{size:14,anchor:'start',fill:'#5b6577'});
+ if(i===0&&m===2)b+=line(194,'赤')+'<rect x="128" y="106" width="132" height="24" rx="12" fill="#fff" stroke="#e02c42" stroke-width="2"/>'+t(194,123,'赤は とおりすぎる',{size:13});
+ if(i===6){
+  b+='<rect x="306" y="22" width="76" height="92" rx="8" fill="#d8dde6" stroke="#8291a8" stroke-width="2"/>'+t(344,50,'マット',{size:14})+t(344,70,'反射光',{size:13})+t(344,88,'＜ 50',{size:13})+tag(344,124,'とまる','#1c2433',62);
+  const rule=m===2?['青→ライト','ほか→♪']:['赤→♪','ほか→ライト'],spoken=m===2?'青ならライト、それ以外なら音':'赤なら音、それ以外ならライト';
+  b+=t(200,106,'とまった ところの 色で',{size:13})+t(200,126,rule.join('　'),{size:13});
+  return svg(b,'反射光が90の白い道を進み、反射光が50より小さいマットで止まる。止まった所の色で、'+spoken)
+ }
+ b+=tag(336,22,stopColor+'で とまる',ink[stopColor],100);
+ if(i===1)b+=t(200,118,'とまったら '+(m===2?'① ライト → ② ♪ 音':'♪ 音'),{size:14});
+ if(i===4)b+=t(190,118,'はしりながら ずっと 色を しらべる',{size:13,fill:'#5b6577'});
+ if(i===4)return svg(b,'白い床を走りながら、ずっと色を調べる。'+stopColor+'なら止まり、それ以外なら前に進む');
+ return svg(b,'白い床をまっすぐ進み、'+(i===0&&m===2?'手前の赤い線はとおりすぎて、':'')+stopColor+'で止まる'+(i===1?'。止まったら'+(m===2?'ライト、音の順':'音'):''))
 }
 function modeButtons(i,m){
  return '<div class="modes">'+modes.map((name,j)=>'<button aria-pressed="'+(m===j)+'" onclick="creator('+i+','+j+')">'+(cleared.has(i*3+j)?'✓ ':j+1+'　')+(j===2?'<ruby>応用<rt>おうよう</rt></ruby>':name)+'</button>').join('')+'</div>'
@@ -740,7 +793,7 @@ function creator(i=0,m=0,session=null){
   // rotation across the 600px line.
   const shelf=get('shelf'),tools=app.querySelector('.tools'),heading=shelf.querySelector('b'),phoneMQ=matchMedia('(max-width:600px)');
   const placeTools=()=>{
-   if(phoneMQ.matches){shelf.prepend(tools);heading.textContent='ブロックは ながおしで 持てるよ（タップでも つなげる）'}
+   if(phoneMQ.matches){shelf.prepend(tools);heading.textContent='ながおしで 持てるよ（タップでも つなげる）'}
    else{bench.before(tools);heading.textContent='ブロック';document.documentElement.style.removeProperty('--dock')}
   };
   const rotate=()=>{if(!bench.isConnected)return phoneMQ.removeEventListener('change',rotate);placeTools();if(!msg.textContent.trim()&&!msg.childElementCount)refresh();else turns++};
